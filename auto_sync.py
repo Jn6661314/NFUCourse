@@ -1,0 +1,305 @@
+# -*- coding: utf-8 -*-
+"""Jn Schedule 全链路自动同步：源码变更检测 -> 重建网页/APK/热更包 -> 保密扫描 -> GitHub main & Release 同步。
+
+用法：
+    python auto_sync.py              # 有变化才执行全链路同步
+    python auto_sync.py --force      # 忽略指纹，强制全量重建并同步
+    python auto_sync.py --check      # 只检测并打印变更文件，不改动任何文件
+    python auto_sync.py --no-github  # 只做本地重建与保密扫描，不推送 GitHub
+
+云端网页版部署由 WorkBuddy 的站点发布能力完成；本脚本检测到需要发布时
+输出 `CLOUD_DEPLOY_REQUIRED`，由调用方直接覆盖同一分享链接，无需人工确认。
+"""
+import argparse
+import base64
+import datetime
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+STATE = ROOT / "_work" / ".sync_state.json"
+
+# 只监听「构建输入」；构建输出（assets/www、downloads、apk、bundle.js 等）由流水线自动生成
+WATCH = [
+    "NFUCourse_Local",
+    "NFUCourse_Web/build.js",
+    "NFUCourse_Web/server.js",
+    "NFUCourse_Web/package.json",
+    "NFUCourse_Web/public/index.html",
+    "NFUCourse_Web/public/runtime.js",
+    "NFUCourse_Web/public/wx-shim.js",
+    "NFUCourse_Web/public/jwxt-browser.js",
+    "NFUCourse_Web/public/assets",
+    "NFUCourse_Android/AndroidManifest.xml",
+    "NFUCourse_Android/build.py",
+    "NFUCourse_Android/*.java",
+    "README.md",
+    "LICENSE",
+    ".gitignore",
+    "auto_sync.py",
+]
+IGNORE_DIRS = {".git", "node_modules", "__pycache__", "build", "downloads", "www", ".workbuddy"}
+
+# 保密基线：AppID 与联调凭据禁止进入任何公开产物
+SECRET_PATTERNS = [
+    re.compile(r"wx[0-9a-f]{16}"),
+    re.compile(r"2430158244"),
+    re.compile(r"Dali2005!"),
+]
+TEXT_SUFFIXES = {".js", ".json", ".html", ".htm", ".css", ".wxml", ".wxss", ".java", ".py",
+                 ".md", ".txt", ".xml", ".svg", ".yml", ".yaml", ".gitignore", ".properties"}
+
+REPO_ID = "Jn6661314/NFUCourse"
+REPO_NUM = "1518951027"
+RELEASE_TAG = "v1.0.0"
+APK_PATH = ROOT / "NFUCourse_Android" / "JnSchedule.apk"
+WEB_APK = ROOT / "NFUCourse_Web" / "public" / "downloads" / "JnSchedule.apk"
+HOTUPDATE = ROOT / "NFUCourse_Web" / "public" / "downloads" / "hotupdate.zip"
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+def run(cmd, cwd=ROOT, check=True):
+    if isinstance(cmd, str):
+        cmd = cmd.split()
+    log(">> " + " ".join(str(c) for c in cmd))
+    res = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if res.stdout.strip():
+        log(res.stdout.strip()[-2000:])
+    if res.returncode != 0 and check:
+        log(res.stderr.strip()[-2000:])
+        raise RuntimeError("命令失败: " + " ".join(str(c) for c in cmd))
+    return res
+
+
+def collect_inputs():
+    """返回 {相对路径: sha256} 指纹表。"""
+    out = {}
+    items = []
+    for spec in WATCH:
+        p = ROOT / spec
+        if "*" in spec:
+            items.extend(sorted(p.parent.glob(p.name)))
+        elif p.is_dir():
+            for dirpath, dirnames, filenames in os.walk(p):
+                dirnames[:] = [d for d in dirnames if d not in IGNORE_DIRS]
+                for f in filenames:
+                    items.append(Path(dirpath) / f)
+        elif p.exists():
+            items.append(p)
+    for p in items:
+        if not p.is_file():
+            continue
+        rel = p.relative_to(ROOT).as_posix()
+        if any(part in IGNORE_DIRS for part in p.relative_to(ROOT).parts):
+            continue
+        h = hashlib.sha256()
+        with p.open("rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        out[rel] = h.hexdigest()
+    return out
+
+
+def load_state():
+    if STATE.exists():
+        try:
+            return json.loads(STATE.read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+    return {}
+
+
+def save_state(fp, extra=None):
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    data = {"fingerprint": fp, "last_sync": datetime.datetime.now().isoformat(timespec="seconds")}
+    if extra:
+        data.update(extra)
+    STATE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def scan_text(name, content):
+    hits = []
+    for pat in SECRET_PATTERNS:
+        if pat.search(content):
+            hits.append((name, pat.pattern))
+    return hits
+
+
+def secret_scan():
+    """扫描所有跟踪文件 + 网页构建产物 + APK/热更包内文本，任一命中即中止同步。"""
+    tracked = subprocess.check_output(
+        ["git", "ls-files", "-z"], cwd=ROOT
+    ).decode("utf-8", errors="replace").split("\0")
+    candidates = [ROOT / rel for rel in tracked if rel]
+    pub = ROOT / "NFUCourse_Web" / "public"
+    candidates.extend(p for p in pub.rglob("*") if p.is_file() and "downloads" not in p.parts)
+
+    hits = []
+    for p in candidates:
+        if not p.exists() or p.suffix.lower() not in TEXT_SUFFIXES and p.name not in TEXT_SUFFIXES:
+            continue
+        try:
+            text = p.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        hits.extend(scan_text(p.relative_to(ROOT).as_posix(), text))
+
+    for archive in (APK_PATH, HOTUPDATE):
+        if not archive.exists():
+            continue
+        with zipfile.ZipFile(archive) as z:
+            for info in z.infolist():
+                if info.is_dir():
+                    continue
+                suffix = Path(info.filename).suffix.lower()
+                if suffix not in TEXT_SUFFIXES and Path(info.filename).name not in TEXT_SUFFIXES:
+                    continue
+                try:
+                    text = z.read(info).decode("utf-8", errors="replace")
+                except (OSError, RuntimeError):
+                    continue
+                hits.extend(scan_text(archive.name + "!" + info.filename, text))
+
+    if hits:
+        log("保密扫描发现命中，已中止同步：")
+        for name, pat in hits[:20]:
+            log("  " + name + " -> " + pat)
+        raise RuntimeError("保密扫描未通过")
+    log("保密扫描通过：零 AppID / 零联调凭据命中")
+
+
+def gh_token():
+    out = subprocess.check_output(
+        ["git", "credential", "fill"], input=b"protocol=https\nhost=github.com\n\n"
+    )
+    cred = dict(l.split("=", 1) for l in out.decode().splitlines() if "=" in l)
+    return cred["password"]
+
+
+def gh_req(token, url, method="GET", data=None, ctype=None, timeout=60):
+    headers = {"Authorization": "Bearer " + token,
+               "Accept": "application/vnd.github+json",
+               "User-Agent": "jn-auto-sync"}
+    if ctype:
+        headers["Content-Type"] = ctype
+    body = data if isinstance(data, bytes) else (json.dumps(data).encode() if data is not None else None)
+    req = urllib.request.Request(url, data=body, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read()
+            if not raw:
+                return resp.status, {}
+            if raw.startswith(b"{") or raw.startswith(b"["):
+                return resp.status, json.loads(raw)
+            return resp.status, raw
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode()[:400]
+
+
+def sync_release_apk(token, apk_bytes, sha):
+    api = "https://api.github.com/repositories/" + REPO_NUM
+    st, rel = gh_req(token, api + "/releases/tags/" + RELEASE_TAG)
+    if st != 200:
+        log("Release 查询失败：" + str(st) + " " + str(rel))
+        return False
+    body = rel.get("body", "") or ""
+    m = re.search(r"APK SHA-256：`([0-9a-f]{64})`", body)
+    if m and m.group(1) == sha and any(a["name"] == "JnSchedule.apk" for a in rel.get("assets", [])):
+        log("Release APK 已是最新：" + sha[:12])
+        return True
+    for asset in rel.get("assets", []):
+        if asset["name"] == "JnSchedule.apk":
+            st2, _ = gh_req(token, api + "/releases/assets/" + str(asset["id"]), "DELETE")
+            log("删除旧 Release APK：" + str(st2))
+    upload_url = rel["upload_url"].split("{")[0] + "?name=JnSchedule.apk"
+    st3, new_asset = gh_req(token, upload_url, "POST", apk_bytes,
+                            "application/vnd.android.package-archive", timeout=180)
+    if st3 not in (200, 201):
+        log("Release APK 上传失败：" + str(st3) + " " + str(new_asset))
+        return False
+    log("Release APK 已更新：" + str(new_asset.get("browser_download_url", "")))
+    if m:
+        body = body[:m.start(1)] + sha + body[m.end(1):]
+    else:
+        body += "\nAPK SHA-256：`" + sha + "`\n"
+    st4, _ = gh_req(token, api + "/releases/" + str(rel["id"]), "PATCH", {"body": body})
+    log("Release 说明更新：" + str(st4))
+    return True
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--force", action="store_true", help="忽略指纹强制全量同步")
+    ap.add_argument("--check", action="store_true", help="仅检测变更")
+    ap.add_argument("--no-github", action="store_true", help="不推送 GitHub")
+    args = ap.parse_args()
+
+    fp_map = collect_inputs()
+    fingerprint = hashlib.sha256(
+        json.dumps(fp_map, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
+    state = load_state()
+    changed = sorted(set(fp_map) ^ set(state.get("files", {}))) + sorted(
+        k for k in fp_map if k in state.get("files", {}) and fp_map[k] != state["files"][k]
+    )
+    changed = sorted(set(changed))
+
+    if args.check:
+        log("CHANGED " + str(len(changed)) + " " + json.dumps(changed[:30], ensure_ascii=False))
+        return 0
+    if not args.force and fingerprint == state.get("fingerprint"):
+        log("NO_CHANGES")
+        return 0
+    log("SYNC_START changed=" + str(len(changed)) + " " + json.dumps(changed[:20], ensure_ascii=False))
+
+    run(["node", "NFUCourse_Web/build.js"])
+    run([sys.executable, "NFUCourse_Android/build.py"])
+    run([sys.executable, "_work/make_hotupdate.py"])
+    shutil.copyfile(APK_PATH, WEB_APK)
+    secret_scan()
+
+    apk_bytes = APK_PATH.read_bytes()
+    sha = hashlib.sha256(apk_bytes).hexdigest()
+
+    if not args.no_github:
+        run(["git", "add", "-A"], check=False)
+        diff = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT)
+        if diff.returncode != 0:
+            stamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+            run(["git", "commit", "-m", "auto sync: " + stamp])
+            run(["git", "push", "origin", "main"])
+        else:
+            log("GIT_NO_COMMIT")
+        token = gh_token()
+        sync_release_apk(token, apk_bytes, sha)
+
+    save_state(fingerprint, {"files": fp_map, "apk_sha256": sha})
+    log("AUTO_SYNC_DONE " + json.dumps({
+        "changed": len(changed),
+        "apk_sha256": sha,
+        "apk_size": len(apk_bytes),
+        "hotupdate_size": HOTUPDATE.stat().st_size,
+        "timestamp": datetime.datetime.now().isoformat(timespec="seconds"),
+    }, ensure_ascii=False))
+    log("CLOUD_DEPLOY_REQUIRED")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as exc:
+        log("AUTO_SYNC_FAILED " + repr(exc))
+        raise SystemExit(1)
