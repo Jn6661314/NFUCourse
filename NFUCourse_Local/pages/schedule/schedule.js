@@ -549,8 +549,9 @@ Page({
     this.refreshSemesterStartDate();
     try {
       var e = l.getVersion("ANNOUNCEMENT_VERSION"),
-        t = wx.getStorageSync("announcement");
-      ("string" == typeof t ? Number(t) : t) !== e && this.setData({
+        t = wx.getStorageSync("announcement"),
+        seen = "string" == typeof t ? Number(t) : t;
+      Number(seen) !== Number(e) && this.setData({
         showUpdateTipModal: !0
       })
     } catch (e) {
@@ -700,6 +701,11 @@ Page({
     return !0
   },
   closeUpdateTipModal: function() {
+    try {
+      wx.setStorageSync("announcement", l.getVersion("ANNOUNCEMENT_VERSION"))
+    } catch (e) {
+      console.error("更新提示标记写入失败:", e)
+    }
     this.setData({
       showUpdateTipModal: !1
     })

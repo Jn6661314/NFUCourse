@@ -42,7 +42,9 @@ Page({
     }, {
       name: "Notifications | 课程提醒",
       key: "notifications",
-      value: null === (e = wx.getStorageSync("notifications")) || void 0 === e || e,
+      value: "undefined" != typeof window && window.JnNative && window.JnNative.isReminderEnabled
+        ? !!window.JnNative.isReminderEnabled()
+        : null === (e = wx.getStorageSync("notifications")) || void 0 === e || e,
       type: "switch",
       icon: "/images/notification.png"
     }, {
@@ -94,59 +96,13 @@ Page({
         return t.key === a
       })).value,
       o = wx.getStorageSync("schedule");
-    "notifications" === a && n ? wx.requestSubscribeMessage({
-      tmplIds: ["tg9Rm6jyJVaajqBv5801a_p7yNqmSA5wi1WNLzkfgDo"],
-      success: function(t) {
-        "accept" === t.tg9Rm6jyJVaajqBv5801a_p7yNqmSA5wi1WNLzkfgDo ? (e.updateSwitchState(a, n), wx.setStorageSync("notifications", !0), wx.request({
-          url: "http://127.0.0.1:8787/upload_schedule",
-          method: "POST",
-          data: {
-            schedule: o,
-            openid: wx.getStorageSync("openid")
-          },
-          success: function(t) {},
-          fail: function(t) {
-            console.error("上传课表失败：", t), wx.showToast({
-              title: "上传失败",
-              icon: "none"
-            })
-          }
-        }), e.setData({
-          showCustomToast: !0
-        }), setTimeout((function() {
-          e.setData({
-            showCustomToast: !1
-          })
-        }), 1500)) : wx.showToast({
-          title: "订阅失败",
-          icon: "none"
-        })
-      },
-      fail: function(t) {
-        console.error("订阅请求失败：", t), wx.showToast({
-          title: "订阅失败",
-          icon: "none"
-        })
-      }
-    }) : (this.updateSwitchState(a, n), wx.setStorageSync("notifications", n), wx.request({
-      url: "http://127.0.0.1:8787/delete_schedule",
-      method: "POST",
-      data: {
-        openid: wx.getStorageSync("openid")
-      },
-      success: function(t) {
-        wx.showToast({
-          title: "课程提醒已取消",
-          icon: "none"
-        })
-      },
-      fail: function(t) {
-        console.error("删除课表失败：", t), wx.showToast({
-          title: "删除失败",
-          icon: "none"
-        })
-      }
-    }))
+    // 本地 APP / 网页版：课程提醒开关直接控制本机上课通知，不依赖微信订阅消息
+    if ("notifications" === a) {
+      var jn = "undefined" != typeof window ? window.JnNative : null;
+      this.updateSwitchState(a, n);
+      if (jn && jn.setReminderEnabled) jn.setReminderEnabled(n);
+      return;
+    }
   },
   updateSwitchState: function(t, e) {
     var a = this.data.settings.map((function(a) {
@@ -275,6 +231,26 @@ Page({
   },
   onShow: function() {
     var t = this;
+    if ("undefined" != typeof window) window.__jnSettingPage = this;
+    var jn = "undefined" != typeof window ? window.JnNative : null;
+    if (jn && jn.isReminderEnabled) {
+      var on = !!jn.isReminderEnabled();
+      var cur = this.data.settings.find((function(x) { return x.key === "notifications"; }));
+      if (!cur || cur.value !== on) this.updateSwitchState("notifications", on);
+      var item = document.getElementById("jn_reminder_row");
+      if (item) item.remove();
+      if (!window.__jnReminderListener) {
+        window.__jnReminderListener = function() {
+          var v = !!(window.JnNative && window.JnNative.isReminderEnabled());
+          var pg = window.__jnSettingPage;
+          if (pg && pg.data && pg.data.settings && "function" == typeof pg.updateSwitchState) {
+            var c = pg.data.settings.find((function(x) { return x.key === "notifications"; }));
+            if (!c || c.value !== v) pg.updateSwitchState("notifications", v);
+          }
+        };
+        window.addEventListener("jn-reminder-changed", window.__jnReminderListener);
+      }
+    }
     setTimeout((function() {
       t.setRandomGradient()
     }), 300), wx.getStorageSync("openid") || (console.log("⚠️ openid 缓存为空，开始获取 openid..."), wx.login({
@@ -381,6 +357,7 @@ Page({
     this.data.timer && (clearInterval(this.data.timer), this.setData({
       timer: null
     }))
+    if ("undefined" != typeof window && window.__jnSettingPage === this) window.__jnSettingPage = null
   },
   startTimer: function() {
     var t = this,

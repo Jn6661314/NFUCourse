@@ -66,7 +66,15 @@ window.__MP_SEED_DEMO__ = async function () {
   wx.removeStorageSync('remoteConfig');
   wx.removeStorageSync('remoteConfigTimestamp');
   wx.removeStorageSync('scoreList');
-  wx.setStorageSync('announcement_cache', { version: 5, announcements: window.__MP_ANNOUNCEMENTS__, cacheTime: Date.now() });
+  var cachedAnn = wx.getStorageSync('announcement_cache');
+  if (!cachedAnn || cachedAnn.version !== 5 || JSON.stringify(cachedAnn.announcements) !== JSON.stringify(window.__MP_ANNOUNCEMENTS__)) {
+    wx.setStorageSync('announcement_cache', { version: 5, announcements: window.__MP_ANNOUNCEMENTS__, cacheTime: Date.now() });
+  }
+  try {
+    if (wx.getStorageSync('username') && wx.getStorageSync('username') !== 'demo' && !wx.getStorageSync('announcement')) {
+      wx.setStorageSync('announcement', 5);
+    }
+  } catch (_) {}
   try {
     if (demo) {
       await window.__MP_SEED_DEMO__();

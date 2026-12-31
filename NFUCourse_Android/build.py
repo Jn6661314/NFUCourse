@@ -103,13 +103,14 @@ def prepare_assets():
     android_entry = """<script>
 (function () {
   if (!window.JnNative) return;
-  var KEY_UPD = 'jn_update_row', KEY_REM = 'jn_reminder_row';
+  var KEY_UPD = 'jn_update_row';
 
   // ---- 登录态跨启动持久化 ----
   // 1) 1.0.2+ APK：Java 层固定 127.0.0.1 端口 + SharedPreferences 原生持久化（JnNative.loadState/saveState）
   // 2) 旧版 APK 仅热更新资源时：回退到按 host 共享的 Cookie 分片，尽量保持兼容
   var STATE_KEYS = ['username', 'password', 'schedule', 'scheduleCacheVersion',
-    'semesterStartDate', 'remoteConfig', 'userInfo'];
+    'semesterStartDate', 'remoteConfig', 'userInfo', 'notifications',
+    'announcement', 'announcement_cache'];
   var CK_U = 'jn_u', CK_P = 'jn_p', CK_N = 'jn_s_n', CK_S = 'jn_s_';
   var hasNativeState = !!(window.JnNative && window.JnNative.loadState && window.JnNative.saveState);
   function getCookie(name) {
@@ -204,6 +205,14 @@ def prepare_assets():
     } catch (e) {}
   }
   restoreState();
+  // 老用户迁移：此前公告已读标记未随原生状态持久化，而公告内容（版本 5）未变更，
+  // 升级后不再重复弹窗；新用户（无登录凭据）保持首次打开弹一次。
+  try {
+    var cu = wx.getStorageSync('username') || '';
+    if (cu && cu !== 'demo' && !wx.getStorageSync('announcement')) {
+      wx.setStorageSync('announcement', 5);
+    }
+  } catch (e) {}
 
   function syncReminders() {
     try {
@@ -219,14 +228,14 @@ def prepare_assets():
   var origSet = wx.setStorageSync;
   wx.setStorageSync = function (k, v) {
     var r = origSet.apply(wx, arguments);
-    if (k === 'username' || k === 'password' || k === 'schedule') scheduleCredSync();
+    if (STATE_KEYS.indexOf(k) >= 0) scheduleCredSync();
     if (k === 'schedule' || k === 'semesterStartDate' || k === 'remoteConfig') setTimeout(syncReminders, 120);
     return r;
   };
   var origRemove = wx.removeStorageSync;
   wx.removeStorageSync = function (k) {
     var r = origRemove.apply(wx, arguments);
-    if (k === 'username' || k === 'password' || k === 'schedule') scheduleCredSync();
+    if (STATE_KEYS.indexOf(k) >= 0) scheduleCredSync();
     return r;
   };
   var origClear = wx.clearStorageSync;
@@ -271,45 +280,11 @@ def prepare_assets():
     row.addEventListener('click', onClick);
     return row;
   }
-  function setReminderBadge(on) {
-    var row = document.getElementById(KEY_REM);
-    var badge = row && row.querySelector('.jn-rem-state');
-    if (!badge) return;
-    var txt = on ? '已开启' : '已关闭';
-    if (badge.textContent !== txt) {
-      badge.textContent = txt;
-      badge.style.color = on ? '#2fa36b' : '#b99aab';
-    }
-  }
-  function refreshReminderRow() {
-    setReminderBadge(!!window.JnNative.isReminderEnabled());
-  }
-  var remPoll = null;
-  function watchReminderState() {
-    if (remPoll) clearInterval(remPoll);
-    var ticks = 0;
-    remPoll = setInterval(function () {
-      ticks++;
-      refreshReminderRow();
-      if (ticks > 20) { clearInterval(remPoll); remPoll = null; }
-    }, 200);
-  }
-  window.addEventListener('jn-reminder-changed', watchReminderState);
   function ensure() {
     var list = document.querySelector('.settings-list');
     if (!list) return;
-    if (!list.querySelector('#' + KEY_REM)) {
-      var rem = makeRow(KEY_REM, '🔔', '上课提醒（通知）',
-        '<span class="jn-rem-state" style="font-size:11px;color:#b99aab"></span>',
-        function () {
-          var next = !window.JnNative.isReminderEnabled();
-          window.JnNative.setReminderEnabled(next);
-          setReminderBadge(next);
-          watchReminderState();
-        });
-      list.appendChild(rem);
-    }
-    refreshReminderRow();
+    var oldRem = list.querySelector('#jn_reminder_row');
+    if (oldRem) oldRem.remove();
     if (!list.querySelector('#' + KEY_UPD)) {
       var upd = makeRow(KEY_UPD, '⬆️', '检查更新（免重装）',
         '<span style="font-size:11px;color:#b99aab">v' + (window.JnNative.getVersion ? window.JnNative.getVersion() : '1.0.2') + '</span>',

@@ -15279,8 +15279,8 @@
         onShow: function() {
           this.refreshSemesterStartDate();
           try {
-            var e2 = l.getVersion("ANNOUNCEMENT_VERSION"), t2 = wx.getStorageSync("announcement");
-            ("string" == typeof t2 ? Number(t2) : t2) !== e2 && this.setData({
+            var e2 = l.getVersion("ANNOUNCEMENT_VERSION"), t2 = wx.getStorageSync("announcement"), seen = "string" == typeof t2 ? Number(t2) : t2;
+            Number(seen) !== Number(e2) && this.setData({
               showUpdateTipModal: true
             });
           } catch (e3) {
@@ -15422,6 +15422,11 @@
           return true;
         },
         closeUpdateTipModal: function() {
+          try {
+            wx.setStorageSync("announcement", l.getVersion("ANNOUNCEMENT_VERSION"));
+          } catch (e2) {
+            console.error("\u66F4\u65B0\u63D0\u793A\u6807\u8BB0\u5199\u5165\u5931\u8D25:", e2);
+          }
           this.setData({
             showUpdateTipModal: false
           });
@@ -15525,7 +15530,7 @@
           }, {
             name: "Notifications | \u8BFE\u7A0B\u63D0\u9192",
             key: "notifications",
-            value: null === (e = wx.getStorageSync("notifications")) || void 0 === e || e,
+            value: "undefined" != typeof window && window.JnNative && window.JnNative.isReminderEnabled ? !!window.JnNative.isReminderEnabled() : null === (e = wx.getStorageSync("notifications")) || void 0 === e || e,
             type: "switch",
             icon: "/images/notification.png"
           }, {
@@ -15574,60 +15579,12 @@
           var e2 = this, a2 = t2.currentTarget.dataset.key, n2 = !this.data.settings.find((function(t3) {
             return t3.key === a2;
           })).value, o2 = wx.getStorageSync("schedule");
-          "notifications" === a2 && n2 ? wx.requestSubscribeMessage({
-            tmplIds: ["tg9Rm6jyJVaajqBv5801a_p7yNqmSA5wi1WNLzkfgDo"],
-            success: function(t3) {
-              "accept" === t3.tg9Rm6jyJVaajqBv5801a_p7yNqmSA5wi1WNLzkfgDo ? (e2.updateSwitchState(a2, n2), wx.setStorageSync("notifications", true), wx.request({
-                url: "/api/upload_schedule",
-                method: "POST",
-                data: {
-                  schedule: o2,
-                  openid: wx.getStorageSync("openid")
-                },
-                success: function(t4) {
-                },
-                fail: function(t4) {
-                  console.error("\u4E0A\u4F20\u8BFE\u8868\u5931\u8D25\uFF1A", t4), wx.showToast({
-                    title: "\u4E0A\u4F20\u5931\u8D25",
-                    icon: "none"
-                  });
-                }
-              }), e2.setData({
-                showCustomToast: true
-              }), setTimeout((function() {
-                e2.setData({
-                  showCustomToast: false
-                });
-              }), 1500)) : wx.showToast({
-                title: "\u8BA2\u9605\u5931\u8D25",
-                icon: "none"
-              });
-            },
-            fail: function(t3) {
-              console.error("\u8BA2\u9605\u8BF7\u6C42\u5931\u8D25\uFF1A", t3), wx.showToast({
-                title: "\u8BA2\u9605\u5931\u8D25",
-                icon: "none"
-              });
-            }
-          }) : (this.updateSwitchState(a2, n2), wx.setStorageSync("notifications", n2), wx.request({
-            url: "/api/delete_schedule",
-            method: "POST",
-            data: {
-              openid: wx.getStorageSync("openid")
-            },
-            success: function(t3) {
-              wx.showToast({
-                title: "\u8BFE\u7A0B\u63D0\u9192\u5DF2\u53D6\u6D88",
-                icon: "none"
-              });
-            },
-            fail: function(t3) {
-              console.error("\u5220\u9664\u8BFE\u8868\u5931\u8D25\uFF1A", t3), wx.showToast({
-                title: "\u5220\u9664\u5931\u8D25",
-                icon: "none"
-              });
-            }
-          }));
+          if ("notifications" === a2) {
+            var jn = "undefined" != typeof window ? window.JnNative : null;
+            this.updateSwitchState(a2, n2);
+            if (jn && jn.setReminderEnabled) jn.setReminderEnabled(n2);
+            return;
+          }
         },
         updateSwitchState: function(t2, e2) {
           var a2 = this.data.settings.map((function(a3) {
@@ -15745,6 +15702,30 @@
         },
         onShow: function() {
           var t2 = this;
+          if ("undefined" != typeof window) window.__jnSettingPage = this;
+          var jn = "undefined" != typeof window ? window.JnNative : null;
+          if (jn && jn.isReminderEnabled) {
+            var on = !!jn.isReminderEnabled();
+            var cur = this.data.settings.find((function(x) {
+              return x.key === "notifications";
+            }));
+            if (!cur || cur.value !== on) this.updateSwitchState("notifications", on);
+            var item = document.getElementById("jn_reminder_row");
+            if (item) item.remove();
+            if (!window.__jnReminderListener) {
+              window.__jnReminderListener = function() {
+                var v = !!(window.JnNative && window.JnNative.isReminderEnabled());
+                var pg = window.__jnSettingPage;
+                if (pg && pg.data && pg.data.settings && "function" == typeof pg.updateSwitchState) {
+                  var c = pg.data.settings.find((function(x) {
+                    return x.key === "notifications";
+                  }));
+                  if (!c || c.value !== v) pg.updateSwitchState("notifications", v);
+                }
+              };
+              window.addEventListener("jn-reminder-changed", window.__jnReminderListener);
+            }
+          }
           setTimeout((function() {
             t2.setRandomGradient();
           }), 300), wx.getStorageSync("openid") || (console.log("\u26A0\uFE0F openid \u7F13\u5B58\u4E3A\u7A7A\uFF0C\u5F00\u59CB\u83B7\u53D6 openid..."), wx.login({
@@ -15851,6 +15832,7 @@
           this.data.timer && (clearInterval(this.data.timer), this.setData({
             timer: null
           }));
+          if ("undefined" != typeof window && window.__jnSettingPage === this) window.__jnSettingPage = null;
         },
         startTimer: function() {
           var t2 = this, e2 = new Date(2025, 2, 21);
