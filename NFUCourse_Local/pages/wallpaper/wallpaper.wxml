@@ -39,39 +39,47 @@
     </view>
     <view class="container flex-row mb20">
         <view class="container-left">
-            <view class="flex-column j_c" wx:if="{{show67Section||item.index>7}}" wx:for="{{time.afternoon}}" wx:key="time-{{item.index}}-afternoon">
-                <text class="con-title">{{item.index}}</text>
-                <text>{{item.timeStart}}</text>
-                <text>{{item.timeEnd}}</text>
-            </view>
+            <block wx:for="{{time.afternoon}}" wx:key="time-{{item.index}}-afternoon">
+                <view class="flex-column j_c" wx:if="{{show67Section||item.index>7}}">
+                    <text class="con-title">{{item.index}}</text>
+                    <text>{{item.timeStart}}</text>
+                    <text>{{item.timeEnd}}</text>
+                </view>
+            </block>
         </view>
         <view class="container-right flex col j_c" style="--len:{{show67Section?time.afternoon.length:time.afternoon.length-2}}">
-            <view catchtap="getDetail" class="con-item flex-column j_c" data-item="{{item}}" style="background:{{item.color}};--l:{{show67Section?6:8}};--s:{{item.start}};--left:{{item.day}};--step:{{item.step}};height:calc(var(--step) * 100rpx - 5rpx)" wx:if="{{show67Section||item.start>7}}" wx:for="{{schedule.afternoon}}" wx:key="schedule-{{item.sub}}-{{item.day}}">
-                <text class="con-item-subj line_ellipsis">{{item.sub}}</text>
-                <block wx:if="{{item.step>1}}">
-                    <text class="line_ellipsis">{{item.tec}}</text>
-                    <text class="line_ellipsis">{{item.add}}</text>
-                </block>
-            </view>
+            <block wx:for="{{schedule.afternoon}}" wx:key="schedule-{{item.sub}}-{{item.day}}">
+                <view catchtap="getDetail" class="con-item flex-column j_c" data-item="{{item}}" style="background:{{item.color}};--l:{{show67Section?6:8}};--s:{{item.start}};--left:{{item.day}};--step:{{item.step}};height:calc(var(--step) * 100rpx - 5rpx)" wx:if="{{show67Section||item.start>7}}">
+                    <text class="con-item-subj line_ellipsis">{{item.sub}}</text>
+                    <block wx:if="{{item.step>1}}">
+                        <text class="line_ellipsis">{{item.tec}}</text>
+                        <text class="line_ellipsis">{{item.add}}</text>
+                    </block>
+                </view>
+            </block>
             <image class="con-icon" src="http://127.0.0.1:8787/uploads/nest/avatars/icecream.png"></image>
         </view>
     </view>
     <view class="container flex-row mb20">
         <view class="container-left">
-            <view class="flex-column j_c" wx:if="{{item.index<15||item.index===15&&show15Section}}" wx:for="{{time.evening}}" wx:key="time-{{item.index}}-evening">
-                <text class="con-title">{{item.index}}</text>
-                <text>{{item.timeStart}}</text>
-                <text>{{item.timeEnd}}</text>
-            </view>
+            <block wx:for="{{time.evening}}" wx:key="time-{{item.index}}-evening">
+                <view class="flex-column j_c" wx:if="{{item.index<15||item.index===15&&show15Section}}">
+                    <text class="con-title">{{item.index}}</text>
+                    <text>{{item.timeStart}}</text>
+                    <text>{{item.timeEnd}}</text>
+                </view>
+            </block>
         </view>
         <view class="container-right flex col j_c" style="--len:{{show15Section?time.evening.length:time.evening.length-1}}">
-            <view catchtap="getDetail" class="con-item flex-column j_c" data-item="{{item}}" style="background:{{item.color}};--l:12;--s:{{item.start}};--left:{{item.day}};--step:{{item.step}};height:calc(var(--step) * 100rpx - 5rpx)" wx:if="{{show15Section||item.start+item.step-1<15}}" wx:for="{{schedule.evening}}" wx:key="schedule-{{item.sub}}-{{item.day}}">
-                <text class="con-item-subj line_ellipsis">{{item.sub}}</text>
-                <block wx:if="{{item.step>1}}">
-                    <text class="line_ellipsis">{{item.tec}}</text>
-                    <text class="line_ellipsis">{{item.add}}</text>
-                </block>
-            </view>
+            <block wx:for="{{schedule.evening}}" wx:key="schedule-{{item.sub}}-{{item.day}}">
+                <view catchtap="getDetail" class="con-item flex-column j_c" data-item="{{item}}" style="background:{{item.color}};--l:12;--s:{{item.start}};--left:{{item.day}};--step:{{item.step}};height:calc(var(--step) * 100rpx - 5rpx)" wx:if="{{show15Section||item.start+item.step-1<15}}">
+                    <text class="con-item-subj line_ellipsis">{{item.sub}}</text>
+                    <block wx:if="{{item.step>1}}">
+                        <text class="line_ellipsis">{{item.tec}}</text>
+                        <text class="line_ellipsis">{{item.add}}</text>
+                    </block>
+                </view>
+            </block>
             <image class="con-icon" src="http://127.0.0.1:8787/uploads/nest/avatars/icecream.png"></image>
         </view>
     </view>

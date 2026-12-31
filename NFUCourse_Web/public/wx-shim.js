@@ -3,8 +3,8 @@
   const R = () => window.__mpRuntime || {};
   const MEM = new Map();
   const FONT_KEY = 'jnFontScale';
-  const FONT_LEVELS = [0.9, 1, 1.15, 1.3];
-  const FONT_LABELS = ['小', '标准', '大', '特大'];
+  const FONT_LEVELS = [0.75, 0.9, 1, 1.15, 1.3];
+  const FONT_LABELS = ['极小', '小', '标准', '大', '特大'];
   function applyFontScale() {
     let v = 1;
     try { v = Number(decode(readRaw(FONT_KEY))); } catch (_) {}

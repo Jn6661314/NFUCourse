@@ -333,10 +333,21 @@
     }
 
     const domTag = TAG_MAP[tag] || tag;
-    const dom = document.createElement(domTag === 'fragment' ? 'div' : domTag);
+    // <block> 在小程序中不产生真实节点，直接把子节点铺到父容器，避免 wx:if 假值时留下空壳节点
+    if (domTag === 'fragment') {
+      const frag = document.createDocumentFragment();
+      if (node.c && node.c.length) renderChildren(node.c, scope, inst, ctx, usingComponents, frag);
+      return frag;
+    }
+    const dom = document.createElement(domTag);
     dom.setAttribute('data-mp-owner', ctx.key);
-    if (domTag === 'fragment') dom.style.display = 'contents';
-    if (tag === 'image') {
+    if (tag === 'scroll-view') {
+      const sy = a['scroll-y'] !== undefined ? a['scroll-y'] : a.scrollY;
+      if (sy !== undefined && !!evalAttr(sy, scope)) {
+        dom.style.touchAction = 'pan-y';
+        dom.style.overscrollBehaviorY = 'auto';
+      }
+    } else if (tag === 'image') {
       const src = evalAttr(a.src, scope);
       dom.setAttribute('src', assetUrl(src, ctx.key));
       const mode = a.mode || '';
@@ -394,24 +405,26 @@
   function renderChildren(nodes, scope, inst, ctx, usingComponents, parentDom) {
     let condMatched = false;
     for (const node of nodes || []) {
-      if (node.t === 'el' && node.a) {
-        const a = node.a;
+      if (node.t !== 'el' || !node.a) {
+        parentDom.appendChild(renderNode(node, scope, inst, ctx, usingComponents));
+        continue;
+      }
+      const a = node.a;
+      if ('wx:for' in a) {
+        // 微信规范：wx:for 优先于同节点的 wx:if，条件在每项的 item/index 作用域内求值
+        let allow = true;
         if ('wx:if' in a) {
           condMatched = !!evalExpr(a['wx:if'], scope);
-          if (!condMatched) continue;
         } else if ('wx:elif' in a) {
-          if (condMatched) continue;
-          condMatched = !!evalExpr(a['wx:elif'], scope);
-          if (!condMatched) continue;
+          allow = !condMatched;
+          condMatched = condMatched || !!evalExpr(a['wx:elif'], scope);
         } else if ('wx:else' in a) {
-          if (condMatched) continue;
+          allow = !condMatched;
           condMatched = true;
         } else {
           condMatched = false;
         }
-      }
-      if (node.t === 'el' && node.a && 'wx:for' in node.a) {
-        const a = node.a;
+        if (!allow) continue;
         let list = evalExpr(a['wx:for'], scope);
         if (typeof list === 'number') list = Array.from({ length: list }, (_, i) => i);
         if (!Array.isArray(list) && list && typeof list === 'object') list = Object.keys(list).map(k => list[k]);
@@ -420,11 +433,25 @@
         const idxName = a['wx:for-index'] || 'index';
         for (let i = 0; i < list.length; i++) {
           const subScope = Object.assign({}, scope, { [itemName]: list[i], [idxName]: i });
+          if ('wx:if' in a && !evalExpr(a['wx:if'], subScope)) continue;
           parentDom.appendChild(renderNode(node, subScope, inst, ctx, usingComponents));
         }
-      } else {
-        parentDom.appendChild(renderNode(node, scope, inst, ctx, usingComponents));
+        continue;
       }
+      if ('wx:if' in a) {
+        condMatched = !!evalExpr(a['wx:if'], scope);
+        if (!condMatched) continue;
+      } else if ('wx:elif' in a) {
+        if (condMatched) continue;
+        condMatched = !!evalExpr(a['wx:elif'], scope);
+        if (!condMatched) continue;
+      } else if ('wx:else' in a) {
+        if (condMatched) continue;
+        condMatched = true;
+      } else {
+        condMatched = false;
+      }
+      parentDom.appendChild(renderNode(node, scope, inst, ctx, usingComponents));
     }
   }
 
@@ -561,7 +588,7 @@
     setTimeout(ensureFontRow, 320);
   }
 
-  // 设置页「字体大小」行：小 / 标准 / 大 / 特大，双端共用并即时生效
+  // 设置页「字体大小」行：极小 / 小 / 标准 / 大 / 特大，双端共用并即时生效
   function ensureFontRow() {
     const list = document.querySelector('.settings-list');
     if (!list || list.querySelector('#jn_font_row')) return;
@@ -581,8 +608,8 @@
     row.appendChild(arrow);
     const sync = () => {
       const s = wx.getFontScale ? wx.getFontScale() : 1;
-      const levels = wx.FONT_LEVELS || [0.9, 1, 1.15, 1.3];
-      const labels = wx.FONT_LABELS || ['小', '标准', '大', '特大'];
+      const levels = wx.FONT_LEVELS || [0.75, 0.9, 1, 1.15, 1.3];
+      const labels = wx.FONT_LABELS || ['极小', '小', '标准', '大', '特大'];
       const i = Math.max(0, levels.indexOf(s));
       badge.textContent = labels[i] + ' ' + Math.round(s * 100) + '%';
     };

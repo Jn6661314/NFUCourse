@@ -5,7 +5,7 @@ page {
 .container,page {
     -webkit-overflow-scrolling: touch;
     background: #f4f4f4;
-    overscroll-behavior: none
+    overscroll-behavior: auto
 }
 
 .container {
@@ -13,12 +13,14 @@ page {
     align-items: center;
     -webkit-animation: fadeIn .5s ease-in-out forwards;
     animation: fadeIn .5s ease-in-out forwards;
+    box-sizing: border-box;
     display: -webkit-flex;
     display: flex;
     -webkit-flex-direction: column;
     flex-direction: column;
     min-height: 100vh;
     opacity: 0;
+    padding-bottom: calc(110px + env(safe-area-inset-bottom));
     position: relative
 }
 
@@ -153,8 +155,8 @@ page {
     -webkit-flex-direction: column;
     flex-direction: column;
     margin-top: -60rpx;
-    overflow-y: auto;
-    overscroll-behavior: none;
+    overflow: visible;
+    overscroll-behavior: auto;
     padding: 40rpx 40rpx 100rpx;
     position: relative;
     width: 90%;

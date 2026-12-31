@@ -48,10 +48,11 @@ const ANNOUNCEMENTS = [
 ];
 
 const APP_UPDATE = {
-  version: '1.0.5',
-  versionCode: 6,
-  hotUpdateVersion: '1.0.5',
-  notes: '修复自动学期获取成下学期课表（教务提前开放下学期时按日期锁定当前学期并纠偏缓存）；新增自定义界面文字大小（小/标准/大/特大，双端持久化）；修复点击顶部祝福语后壁纸页左侧时间列与课程布局异常；全量回归确认版。'
+  version: '1.0.6',
+  versionCode: 7,
+  hotUpdateVersion: '1.0.6',
+  minApkVersionCode: 7,
+  notes: '修复点击顶部祝福语后壁纸页下午/晚上左侧时间列空白；新增热更新生效性检查，无法热更时提示必须下载完整包；字体新增极小档（75%）且设置页可上下滑动；全量回归确认版。'
 };
 
 function send(res, data, status = 200, type = 'application/json; charset=utf-8') {
@@ -107,11 +108,24 @@ function apiRoute(p, body, req) {
     const isCloud = proto === 'https' || !/^(127\.0\.0\.1|localhost)(:|$)/i.test(host);
     const origin = isCloud ? 'https://nfucourse-web.app.workbuddy.host' : 'http://' + host;
     const qs = isCloud ? '?sharecode=FSQSAVLVSJ' : '';
+    const clientCode = parseInt(body.versionCode, 10) || 0;
+    const eligible = clientCode === 0 || clientCode >= APP_UPDATE.minApkVersionCode;
     return {
       code: 1000, platform: 'android', version: APP_UPDATE.version,
-      versionCode: APP_UPDATE.versionCode, hasUpdate: false, notes: APP_UPDATE.notes,
-      hotUpdate: { version: APP_UPDATE.hotUpdateVersion, url: origin + '/downloads/hotupdate.zip' + qs },
-      apk: { version: APP_UPDATE.version, url: origin + '/downloads/JnSchedule.apk' + qs }
+      versionCode: APP_UPDATE.versionCode,
+      hasUpdate: clientCode > 0 && APP_UPDATE.versionCode > clientCode,
+      notes: APP_UPDATE.notes,
+      hotUpdateEligible: eligible,
+      requiresFullApk: !eligible,
+      hotUpdateReason: eligible ? '' : '当前安装包原生版本过低（需 v1.0.6 及以上），热更新无法生效，必须下载完整安装包',
+      hotUpdate: {
+        version: APP_UPDATE.hotUpdateVersion,
+        minApkVersionCode: APP_UPDATE.minApkVersionCode,
+        eligible,
+        requiredFiles: ['index.html', 'manifest.js', 'bundle.js', 'runtime.js', 'wx-shim.js'],
+        url: origin + '/downloads/hotupdate.zip' + qs
+      },
+      apk: { version: APP_UPDATE.version, versionCode: APP_UPDATE.versionCode, url: origin + '/downloads/JnSchedule.apk' + qs }
     };
   }
   if (p === '/get_announcements') return { code: 1000, data: { announcements: ANNOUNCEMENTS } };

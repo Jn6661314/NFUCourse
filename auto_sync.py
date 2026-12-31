@@ -61,7 +61,7 @@ TEXT_SUFFIXES = {".js", ".json", ".html", ".htm", ".css", ".wxml", ".wxss", ".ja
 
 REPO_ID = "Jn6661314/NFUCourse"
 REPO_NUM = "1518951027"
-RELEASE_TAG = "v1.0.5"
+RELEASE_TAG = "v1.0.6"
 APK_PATH = ROOT / "NFUCourse_Android" / "JnSchedule.apk"
 WEB_APK = ROOT / "NFUCourse_Web" / "public" / "downloads" / "JnSchedule.apk"
 HOTUPDATE = ROOT / "NFUCourse_Web" / "public" / "downloads" / "hotupdate.zip"
@@ -272,9 +272,10 @@ def sync_release_apk(token, apk_bytes, sha):
     if st == 404:
         body_new = ("## Jn Schedule " + RELEASE_TAG + "（南苑Course 本地化）\n\n"
                     "**安装包：`JnSchedule.apk`**（Android 7.0+，纯本地运行，不依赖云服务）\n\n"
+                    "- 修复点击顶部祝福语后壁纸页左侧下午/晚上时间列空白；字体新增极小档（75%）且设置页可上下滑动\n"
+                    "- 新增热更新生效性检查：原生版本不支持热更时在更新页面提示必须下载完整包\n"
                     "- 固定本地服务端口 + Java 原生持久化登录态，彻底修复每次启动都要重新登录\n"
-                    "- 上课提醒开关切页保持、真实教务登录/课表/成绩与自定义学期切换\n"
-                    "- 手动检查更新与免重装热更新，签名证书不变，覆盖安装不丢数据\n\n"
+                    "- 上课提醒开关切页保持、真实教务登录/课表/成绩与自定义学期切换；签名证书不变，覆盖安装不丢数据\n\n"
                     "APK SHA-256：`" + sha + "`\n")
         st, rel = gh_req(token, api + "/releases", "POST", {
             "tag_name": RELEASE_TAG,

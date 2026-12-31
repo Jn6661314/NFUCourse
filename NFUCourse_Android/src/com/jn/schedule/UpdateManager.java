@@ -7,9 +7,11 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.net.Uri;
 import android.os.Environment;
+import android.os.StatFs;
 import android.webkit.WebView;
 import android.widget.Toast;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
@@ -21,11 +23,16 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
 
-/** 连接云服务手动检查更新；热更新仅替换本地 WebView 资源，无需重装 APK。 */
+/** 连接云服务手动检查更新；热更新前先做生效性预检，无法生效时提示必须下载完整包。 */
 public class UpdateManager {
     private static final String UPDATE_URL = "https://nfucourse-web.app.workbuddy.host/api/app_update?sharecode=FSQSAVLVSJ";
+    private static final String[] REQUIRED_FILES = {
+            "index.html", "manifest.js", "bundle.js", "runtime.js", "wx-shim.js"
+    };
+    private static final long MIN_FREE_BYTES = 16L * 1024 * 1024;
     private final Activity activity;
     private final WebView webView;
 
@@ -47,14 +54,25 @@ public class UpdateManager {
                     .getPackageInfo(activity.getPackageName(), 0);
             if (pi.versionName != null && !pi.versionName.isEmpty()) return pi.versionName;
         } catch (Exception ignored) {}
-        return "1.0.5";
+        return "1.0.6";
+    }
+
+    private int localVersionCode() {
+        try {
+            android.content.pm.PackageInfo pi = activity.getPackageManager()
+                    .getPackageInfo(activity.getPackageName(), 0);
+            return pi.versionCode;
+        } catch (Exception ignored) {
+            return 0;
+        }
     }
 
     public void check() {
+        final String url = UPDATE_URL + "&versionCode=" + localVersionCode();
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
-                    final JSONObject info = fetchJson(UPDATE_URL);
+                    final JSONObject info = fetchJson(url);
                     activity.runOnUiThread(new Runnable() {
                         @Override public void run() { showDialog(info); }
                     });
@@ -69,9 +87,44 @@ public class UpdateManager {
         }, "jn-check-update").start();
     }
 
+    /** 返回热更新不可生效的原因；返回 null 表示可以热更新。 */
+    private String hotUpdateBlocker(JSONObject info) {
+        try {
+            if (info.optBoolean("requiresFullApk", false) || !info.optBoolean("hotUpdateEligible", true)) {
+                String reason = info.optString("hotUpdateReason", "");
+                return reason.isEmpty() ? "当前安装包不支持热更新，必须下载完整安装包" : reason;
+            }
+            JSONObject hot = info.optJSONObject("hotUpdate");
+            if (hot == null || hot.optString("url", "").isEmpty()) {
+                return "服务器未提供热更新包";
+            }
+            int minCode = hot.optInt("minApkVersionCode", 0);
+            if (minCode > localVersionCode()) {
+                return "当前安装包原生版本过旧，热更新无法生效（需要 versionCode " + minCode + " 及以上）";
+            }
+            String local = localVersion();
+            String hotVer = hot.optString("version", info.optString("version", local));
+            if (compareVersion(info.optString("version", local), local) > 0 && compareVersion(hotVer, local) <= 0) {
+                return "热更新包版本未高于当前资源，无法覆盖新版本功能";
+            }
+            File www = new File(activity.getFilesDir(), "www");
+            if (www.exists() && !www.canWrite()) {
+                return "本地资源目录不可写，无法应用热更新";
+            }
+            StatFs sf = new StatFs(activity.getFilesDir().getAbsolutePath());
+            long avail = sf.getAvailableBytes();
+            if (avail < MIN_FREE_BYTES) {
+                return "本地存储空间不足（可用 " + (avail / (1024 * 1024)) + " MB），无法应用热更新";
+            }
+            return null;
+        } catch (Exception e) {
+            return "热更新环境检查失败：" + e.getMessage();
+        }
+    }
+
     private void showDialog(final JSONObject info) {
         try {
-            String remote = info.optString("version", "1.0.5");
+            String remote = info.optString("version", "1.0.6");
             String notes = info.optString("notes", "");
             final JSONObject hot = info.optJSONObject("hotUpdate");
             final JSONObject apk = info.optJSONObject("apk");
@@ -80,17 +133,33 @@ public class UpdateManager {
             final String apkUrl = apk != null ? apk.optString("url", "") : "";
             String local = localVersion();
             boolean newer = compareVersion(remote, local) > 0;
+            final String blocker = hotUpdateBlocker(info);
             String msg = (newer ? "发现新版本 " : "已是最新版本 ") + remote + "（当前 " + local + "）"
-                    + (notes.isEmpty() ? "" : "\n\n" + notes)
-                    + "\n\n热更新：免重新安装，直接替换界面资源；完整安装包：覆盖安装 APK。";
+                    + (notes.isEmpty() ? "" : "\n\n" + notes);
 
             AlertDialog.Builder b = new AlertDialog.Builder(activity);
             b.setTitle("检查更新");
-            b.setMessage(msg);
-            if (!hotUrl.isEmpty()) {
+            if (blocker != null && (newer || info.optBoolean("requiresFullApk", false))) {
+                // 热更新无法生效：更新页面明确提示必须下载完整包
+                b.setMessage("⚠️ 热更新无法生效，必须下载完整安装包\n"
+                        + "原因：" + blocker + "\n\n" + msg);
+                if (!apkUrl.isEmpty()) {
+                    b.setPositiveButton("下载完整安装包", new DialogInterface.OnClickListener() {
+                        @Override public void onClick(DialogInterface d, int which) { downloadApk(apkUrl); }
+                    });
+                }
+                b.setNegativeButton("取消", null);
+                b.show();
+                return;
+            }
+            b.setMessage(msg + "\n\n热更新：免重新安装，直接替换界面资源；完整安装包：覆盖安装 APK。");
+            if (blocker == null && !hotUrl.isEmpty()) {
+                final String required = hot != null ? hot.optString("requiredFiles", "") : "";
                 b.setPositiveButton(newer ? "立即热更新（免重装）" : "同步最新资源",
                         new DialogInterface.OnClickListener() {
-                            @Override public void onClick(DialogInterface d, int which) { applyHotUpdate(hotUrl, hotVer); }
+                            @Override public void onClick(DialogInterface d, int which) {
+                                applyHotUpdate(hotUrl, hotVer, required);
+                            }
                         });
             }
             if (!apkUrl.isEmpty()) {
@@ -105,26 +174,85 @@ public class UpdateManager {
         }
     }
 
-    private void applyHotUpdate(final String url, final String version) {
-        Toast.makeText(activity, "正在下载热更新包...", Toast.LENGTH_SHORT).show();
+    /** 热更新失败或校验不通过时，在更新页面提示必须下载完整包。 */
+    private void showFullApkRequired(final String reason, final String apkUrl) {
+        activity.runOnUiThread(new Runnable() {
+            @Override public void run() {
+                AlertDialog.Builder b = new AlertDialog.Builder(activity);
+                b.setTitle("热更新无法生效");
+                b.setMessage("⚠️ 本次热更新无法生效，必须下载完整安装包覆盖安装。\n\n原因：" + reason);
+                if (!apkUrl.isEmpty()) {
+                    b.setPositiveButton("下载完整安装包", new DialogInterface.OnClickListener() {
+                        @Override public void onClick(DialogInterface d, int which) { downloadApk(apkUrl); }
+                    });
+                }
+                b.setNegativeButton("稍后再说", null);
+                b.show();
+            }
+        });
+    }
+
+    private String[] requiredFiles(String csv) {
+        if (csv == null || csv.trim().isEmpty()) return REQUIRED_FILES;
+        String[] parts = csv.split(",");
+        String[] out = new String[parts.length];
+        for (int i = 0; i < parts.length; i++) out[i] = parts[i].trim();
+        return out;
+    }
+
+    private void verifyRequired(File dir, String[] files) throws IOException {
+        for (String name : files) {
+            if (name.isEmpty() || name.contains("..") || name.contains("/")) continue;
+            File f = new File(dir, name);
+            if (!f.isFile() || f.length() < 16) {
+                throw new IOException("热更包缺少必需文件 " + name);
+            }
+        }
+    }
+
+    private void applyHotUpdate(final String url, final String version, final String requiredCsv) {
+        Toast.makeText(activity, "正在下载并校验热更新包...", Toast.LENGTH_SHORT).show();
         new Thread(new Runnable() {
             @Override public void run() {
+                File current = new File(activity.getFilesDir(), "www");
+                File backup = new File(activity.getFilesDir(), "www_old");
+                File staging = new File(activity.getFilesDir(), "www_staging");
+                String apkUrl = "";
                 try {
-                    File pkg = new File(activity.getFilesDir(), "hotupdate.zip");
+                    JSONObject info = fetchJson(UPDATE_URL + "&versionCode=" + localVersionCode());
+                    JSONObject apk = info.optJSONObject("apk");
+                    if (apk != null) apkUrl = apk.optString("url", "");
+                    if (hotUpdateBlocker(info) != null) {
+                        throw new IOException(hotUpdateBlocker(info));
+                    }
+                    File pkg = new File(activity.getFilesDir(), "hotupdate_pending.zip");
                     downloadToFile(url, pkg, 30 * 1024 * 1024);
-                    File staging = new File(activity.getFilesDir(), "www_staging");
+                    // 校验 zip 结构，避免损坏包覆盖现有资源
+                    ZipFile checkZip = new ZipFile(pkg);
+                    try {
+                        if (checkZip.size() < 3) throw new IOException("热更包内容不完整");
+                        ZipEntry idx = checkZip.getEntry("index.html");
+                        if (idx == null) throw new IOException("热更包缺少 index.html");
+                    } finally {
+                        checkZip.close();
+                    }
                     deleteDir(staging);
                     staging.mkdirs();
                     unzip(pkg, staging);
-                    File index = new File(staging, "index.html");
-                    if (!index.exists()) throw new IOException("热更包缺少 index.html");
-                    File current = new File(activity.getFilesDir(), "www");
-                    File backup = new File(activity.getFilesDir(), "www_old");
+                    verifyRequired(staging, requiredFiles(requiredCsv));
+
                     deleteDir(backup);
                     if (current.exists() && !current.renameTo(backup)) throw new IOException("无法备份当前资源");
                     if (!staging.renameTo(current)) {
                         if (backup.exists()) backup.renameTo(current);
                         throw new IOException("无法应用新资源");
+                    }
+                    try {
+                        verifyRequired(current, requiredFiles(requiredCsv));
+                    } catch (IOException e) {
+                        deleteDir(current);
+                        if (backup.exists()) backup.renameTo(current);
+                        throw e;
                     }
                     deleteDir(backup);
                     writeVersion(version);
@@ -135,11 +263,8 @@ public class UpdateManager {
                         }
                     });
                 } catch (final Exception e) {
-                    activity.runOnUiThread(new Runnable() {
-                        @Override public void run() {
-                            Toast.makeText(activity, "热更新失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
-                        }
-                    });
+                    String reason = e.getMessage() == null ? "未知错误" : e.getMessage();
+                    showFullApkRequired(reason, apkUrl);
                 }
             }
         }, "jn-hot-update").start();
