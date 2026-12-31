@@ -1,0 +1,17 @@
+node_modules/
+_work/
+.workbuddy/
+.wbapp_*.genie
+__pycache__/
+*.pyc
+
+# 签名私钥与构建中间产物
+*.jks
+*.keystore
+NFUCourse_Android/build/
+NFUCourse_Android/assets/www/
+NFUCourse_Android/JnSchedule.apk
+NFUCourse_Android/JnSchedule.apk.idsig
+
+# 发布产物由 GitHub Releases 提供
+NFUCourse_Web/public/downloads/

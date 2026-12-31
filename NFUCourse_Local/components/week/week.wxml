@@ -1,0 +1,6 @@
+<view bindtap="closeModal" class="modal-overlay {{isOpen?'show':''}}" wx:if="{{isOpen}}"></view>
+<view class="modal {{isOpen?'show':''}}" wx:if="{{isOpen}}">
+    <view class="card-arc">
+        <view bindtap="selectWeek" class="card {{selectedWeek&&selectedWeek.week===item.week?'active':''}} {{item.enterClass}}" data-week="{{item.week}}" style="transform:rotate({{item.rotate}}deg) translateY({{item.translate}}px);background-color:{{item.color}};" wx:for="{{cards}}" wx:key="week">{{item.week}}</view>
+    </view>
+</view>

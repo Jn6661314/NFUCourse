@@ -1,0 +1,258 @@
+.ticket {
+    -webkit-animation: fadeIn .6s ease-out forwards;
+    animation: fadeIn .6s ease-out forwards;
+    background: linear-gradient(145deg,#222,#111);
+    border-radius: 30rpx;
+    box-shadow: 0 20rpx 40rpx rgba(0,0,0,.5);
+    color: #fff;
+    height: auto;
+    margin: 0 auto;
+    max-width: 700rpx;
+    min-height: 1015rpx;
+    opacity: 0;
+    overflow: hidden;
+    position: relative;
+    top: 200rpx;
+    -webkit-transform: scale(.9);
+    transform: scale(.9);
+    width: 80%
+}
+
+.ticket-img {
+    -webkit-animation: slideDown .6s ease-out .2s forwards;
+    animation: slideDown .6s ease-out .2s forwards;
+    border-top-left-radius: 30rpx;
+    border-top-right-radius: 30rpx;
+    height: 550rpx;
+    opacity: 0;
+    -webkit-transform: translateY(-40rpx);
+    transform: translateY(-40rpx);
+    width: 100%
+}
+
+.ticket-content {
+    -webkit-animation: slideUp .6s ease-out .3s forwards;
+    animation: slideUp .6s ease-out .3s forwards;
+    background: rgba(34,34,34,0);
+    margin-top: -10rpx;
+    opacity: 0;
+    padding: 40rpx;
+    -webkit-transform: translateY(40rpx);
+    transform: translateY(40rpx)
+}
+
+.label {
+    color: #bbb;
+    font-size: 24rpx
+}
+
+.title {
+    display: block;
+    font-size: 40rpx;
+    font-weight: 700;
+    margin-bottom: 20rpx
+}
+
+.ticket-details {
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    margin-top: 40rpx
+}
+
+.detail,.ticket-details {
+    display: -webkit-flex;
+    display: flex
+}
+
+.detail {
+    -webkit-flex-direction: column;
+    flex-direction: column
+}
+
+.info {
+    font-size: 28rpx
+}
+
+.ticket-bottom {
+    border-top: 2rpx solid #333;
+    margin-top: 40rpx;
+    padding-bottom: 20rpx;
+    padding-top: 20rpx;
+    position: relative;
+    text-align: center
+}
+
+.cut-line {
+    background: repeating-linear-gradient(90deg,#fff,#fff 10rpx,transparent 0,transparent 20rpx);
+    height: 4rpx;
+    left: 0;
+    position: absolute;
+    top: -8rpx;
+    width: 100%;
+    z-index: 2
+}
+
+.ticket-bottom::after,.ticket-bottom::before {
+    background: #f7f7f7;
+    border-radius: 50%;
+    content: "";
+    height: 40rpx;
+    position: absolute;
+    top: -24rpx;
+    width: 40rpx;
+    z-index: 1
+}
+
+.ticket-bottom::before {
+    left: -18rpx
+}
+
+.ticket-bottom::after {
+    right: -18rpx
+}
+
+.barcode {
+    -webkit-animation: barcodeAppear .6s ease-out .4s forwards;
+    animation: barcodeAppear .6s ease-out .4s forwards;
+    border-radius: 0rpx;
+    height: 120rpx;
+    margin: 0rpx auto;
+    opacity: 0;
+    -webkit-transform: scale(.8);
+    transform: scale(.8);
+    width: 65%
+}
+
+@-webkit-keyframes fadeIn {
+    from {
+        opacity: 0;
+        -webkit-transform: scale(.9);
+        transform: scale(.9)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: scale(1);
+        transform: scale(1)
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        -webkit-transform: scale(.9);
+        transform: scale(.9)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: scale(1);
+        transform: scale(1)
+    }
+}
+
+@-webkit-keyframes slideDown {
+    from {
+        opacity: 0;
+        -webkit-transform: translateY(-40rpx);
+        transform: translateY(-40rpx)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: translateY(0);
+        transform: translateY(0)
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        -webkit-transform: translateY(-40rpx);
+        transform: translateY(-40rpx)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: translateY(0);
+        transform: translateY(0)
+    }
+}
+
+@-webkit-keyframes slideUp {
+    from {
+        opacity: 0;
+        -webkit-transform: translateY(40rpx);
+        transform: translateY(40rpx)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: translateY(0);
+        transform: translateY(0)
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        -webkit-transform: translateY(40rpx);
+        transform: translateY(40rpx)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: translateY(0);
+        transform: translateY(0)
+    }
+}
+
+@-webkit-keyframes barcodeAppear {
+    from {
+        opacity: 0;
+        -webkit-transform: scale(.8);
+        transform: scale(.8)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: scale(1);
+        transform: scale(1)
+    }
+}
+
+@keyframes barcodeAppear {
+    from {
+        opacity: 0;
+        -webkit-transform: scale(.8);
+        transform: scale(.8)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: scale(1);
+        transform: scale(1)
+    }
+}
+
+.global-back {
+    -webkit-align-items: center;
+    align-items: center;
+    background: rgba(0,0,0,.3);
+    border-radius: 50%;
+    display: -webkit-flex;
+    display: flex;
+    height: 64rpx;
+    -webkit-justify-content: center;
+    justify-content: center;
+    left: 20rpx;
+    position: fixed;
+    top: 100rpx;
+    width: 64rpx;
+    z-index: 9999
+}
+
+.back-icon {
+    height: 40rpx;
+    width: 40rpx
+}

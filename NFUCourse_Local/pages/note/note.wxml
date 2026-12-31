@@ -1,0 +1,61 @@
+<view class="note-container">
+    <view class="note-header" style="background:{{headerGradientColor}};">
+        <view bindtap="navigateBack" class="back-button" hoverClass="button-hover">
+            <text>←</text>
+        </view>
+        <view class="course-info">
+            <view class="course-name">{{courseName}}</view>
+            <view class="course-detail">{{courseDetail}}</view>
+        </view>
+    </view>
+    <scroll-view scrollY class="note-view-content" wx:if="{{viewMode}}">
+        <view class="note-card">
+            <view class="note-text-view" wx:if="{{noteText}}">{{noteText}}</view>
+            <view class="note-empty" wx:else>
+                <image class="empty-icon" mode="aspectFit" src="/images/note-empty.png"></image>
+                <text>～ 还没有笔记内容哦 ～</text>
+            </view>
+        </view>
+        <view class="image-gallery" wx:if="{{images.length>0}}">
+            <view class="gallery-title">
+                <text class="title-icon">🌸</text>
+                <text>图片记忆</text>
+            </view>
+            <view class="image-list">
+                <image bindtap="previewImage" class="note-image" data-url="{{item}}" mode="aspectFill" src="{{item}}" wx:for="{{images}}" wx:key="index"></image>
+            </view>
+        </view>
+        <view class="action-bar">
+            <view bindtap="switchToEdit" class="action-btn" hoverClass="button-hover" style="background:{{courseColor}};">
+                <text class="action-icon">✎</text>
+                <text>写笔记</text>
+            </view>
+        </view>
+    </scroll-view>
+    <view class="note-edit-content" wx:else>
+        <view class="edit-header">
+            <text class="edit-title"> {{courseName}} 笔记 </text>
+        </view>
+        <view class="paper-wrapper">
+            <textarea bindinput="onNoteInput" class="note-textarea" focus="{{true}}" maxlength="-1" placeholder="～ 记录美好时刻和知识点 ～" placeholderStyle="color: #d8a4ca; font-size: 30rpx; text-align: center;" showConfirmBar="{{false}}" value="{{noteText}}"></textarea>
+        </view>
+        <view class="image-area" wx:if="{{images.length>0}}">
+            <view class="image-list-edit">
+                <view class="image-item" wx:for="{{images}}" wx:key="index">
+                    <image bindtap="previewImage" data-url="{{item}}" mode="aspectFill" src="{{item}}"></image>
+                    <view catchtap="deleteImage" class="delete-btn" data-index="{{index}}">×</view>
+                </view>
+            </view>
+        </view>
+        <view class="action-bar">
+            <view bindtap="chooseImage" class="action-btn image-btn" hoverClass="button-hover">
+                <text class="action-icon">🌸</text>
+                <text>添加照片</text>
+            </view>
+            <view bindtap="saveNote" class="action-btn save-btn" hoverClass="button-hover">
+                <text class="action-icon">☁️</text>
+                <text>保存笔记</text>
+            </view>
+        </view>
+    </view>
+</view>

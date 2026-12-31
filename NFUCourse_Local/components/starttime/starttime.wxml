@@ -1,0 +1,29 @@
+<view class="container-bg"></view>
+<scroll-view scrollY class="container">
+    <view class="header">
+        <view bindtap="close" class="close-btn">×</view>
+        <text class="title">Select Start Date</text>
+    </view>
+    <view class="semester-selector">
+        <view bindtap="switchToSpring" class="semester-btn spring" style="background:{{gradientStyle||'linear-gradient(135deg, #7B61FF, #9C8FFF)'}}">Spring</view>
+        <view bindtap="resetToDefault" class="semester-btn default" style="background:{{gradientStyle||'linear-gradient(135deg, #7B61FF, #9C8FFF)'}}">
+            <image class="reset-icon" src="/images/rest.png"></image>
+        </view>
+        <view bindtap="switchToFall" class="semester-btn fall" style="background:{{gradientStyle||'linear-gradient(135deg, #7B61FF, #9C8FFF)'}}">Autumn</view>
+    </view>
+    <view class="month-switcher">
+        <view bindtap="changeMonth" class="arrow-btn" data-step="-1">‹</view>
+        <text class="month-text">{{monthNames[currentMonth]}} {{currentYear}}</text>
+        <view bindtap="changeMonth" class="arrow-btn" data-step="1">›</view>
+    </view>
+    <view class="weekdays">
+        <text class="weekday" wx:for="{{weeks}}" wx:key="index">{{item}}</text>
+    </view>
+    <view class="date-grid">
+        <view bindtap="selectDate" class="date-item {{item.isSelected?'selected-date':''}} {{item.isMonday?'monday-date':''}}" data-date="{{item.fullDate}}" style="{{item.isSelected?'background: '+(gradientStyle||'linear-gradient(135deg, #7B61FF, #9C8FFF)'):''}}" wx:for="{{dates}}" wx:key="index">{{item.day}}</view>
+    </view>
+    <view class="footer">
+        <text class="selected-info">{{formattedDate}}</text>
+        <view bindtap="confirm" class="next-btn" style="background:{{gradientStyle||'linear-gradient(135deg, #7B61FF, #9C8FFF)'}}">Save</view>
+    </view>
+</scroll-view>

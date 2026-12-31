@@ -1,0 +1,5 @@
+<view class="tab-bar">
+    <view bindtap="switchTab" class="tab-item" data-path="{{item.pagePath}}" wx:for="{{list}}" wx:key="index">
+        <image class="icon" src="{{item.iconPath}}"></image>
+    </view>
+</view>

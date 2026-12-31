@@ -1,0 +1,390 @@
+page {
+    background: #fbfbff;
+    box-sizing: border-box;
+    color: #333;
+    font-family: -apple-system,BlinkMacSystemFont,PingFang SC,Helvetica Neue,sans-serif;
+    min-height: 100%;
+    overflow: auto;
+    padding: 100rpx 0 130rpx;
+    position: relative
+}
+
+body::before {
+    -webkit-animation: gradientEnter 1s ease-in-out forwards;
+    animation: gradientEnter 1s ease-in-out forwards;
+    background: linear-gradient(135deg,#f7e8f2,#e8ebfc);
+    bottom: 0;
+    content: "";
+    left: 0;
+    opacity: 0;
+    position: fixed;
+    right: 0;
+    top: 0;
+    z-index: -1
+}
+
+@-webkit-keyframes gradientEnter {
+    0% {
+        opacity: 0
+    }
+
+    100% {
+        opacity: 1
+    }
+}
+
+@keyframes gradientEnter {
+    0% {
+        opacity: 0
+    }
+
+    100% {
+        opacity: 1
+    }
+}
+
+.container {
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    min-height: calc(100vh - 230rpx);
+    padding: 0 30rpx;
+    position: relative
+}
+
+.container,.header {
+    display: -webkit-flex;
+    display: flex
+}
+
+.header {
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: center;
+    justify-content: center;
+    margin-bottom: 30rpx
+}
+
+.title {
+    color: #6153a6;
+    font-size: 42rpx;
+    font-weight: 600;
+    letter-spacing: 2rpx;
+    text-shadow: 0 2px 4px rgba(147,112,156,.2)
+}
+
+.student-info {
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-animation: fadeIn .6s ease-out;
+    animation: fadeIn .6s ease-out;
+    background: hsla(0,0%,100%,.8);
+    border-radius: 16rpx;
+    box-shadow: 0 4rpx 12rpx rgba(97,83,166,.1);
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    margin: 0 0 10rpx;
+    padding: 30rpx
+}
+
+@-webkit-keyframes fadeIn {
+    from {
+        opacity: 0;
+        -webkit-transform: translateY(20rpx);
+        transform: translateY(20rpx)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: translateY(0);
+        transform: translateY(0)
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        -webkit-transform: translateY(20rpx);
+        transform: translateY(20rpx)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: translateY(0);
+        transform: translateY(0)
+    }
+}
+
+.student-name {
+    color: #6153a6;
+    font-size: 36rpx;
+    font-weight: 600;
+    margin-bottom: 4rpx
+}
+
+.student-id {
+    color: #9085bc;
+    font-size: 28rpx;
+    margin-bottom: 8rpx
+}
+
+.term-info {
+    background: rgba(224,228,255,.5);
+    border-radius: 20rpx;
+    color: #9085bc;
+    font-size: 24rpx;
+    padding: 4rpx 16rpx
+}
+
+.content {
+    -webkit-overflow-scrolling: touch;
+    -webkit-flex: 1;
+    flex: 1;
+    height: auto;
+    min-height: 500rpx;
+    overflow-y: auto;
+    padding-bottom: 30rpx;
+    position: relative;
+    z-index: 1
+}
+
+.loading {
+    -webkit-align-items: center;
+    align-items: center;
+    color: #9085bc;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-justify-content: center;
+    justify-content: center;
+    padding: 60rpx 0
+}
+
+.loader {
+    -webkit-animation: spin 1s linear infinite;
+    animation: spin 1s linear infinite;
+    border: 4rpx solid rgba(144,133,188,.3);
+    border-radius: 50%;
+    border-top-color: #9085bc;
+    height: 60rpx;
+    margin-bottom: 20rpx;
+    width: 60rpx
+}
+
+@-webkit-keyframes spin {
+    0% {
+        -webkit-transform: rotate(0deg);
+        transform: rotate(0deg)
+    }
+
+    100% {
+        -webkit-transform: rotate(1turn);
+        transform: rotate(1turn)
+    }
+}
+
+@keyframes spin {
+    0% {
+        -webkit-transform: rotate(0deg);
+        transform: rotate(0deg)
+    }
+
+    100% {
+        -webkit-transform: rotate(1turn);
+        transform: rotate(1turn)
+    }
+}
+
+.error-container {
+    -webkit-align-items: center;
+    align-items: center;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    padding: 60rpx 20rpx;
+    text-align: center
+}
+
+.error-icon {
+    height: 180rpx;
+    margin-bottom: 30rpx;
+    opacity: .7;
+    width: 180rpx
+}
+
+.error-text {
+    color: #9085bc;
+    font-size: 28rpx
+}
+
+.exam-list {
+    padding: 5rpx 0
+}
+
+.exam-card {
+    -webkit-animation: slideIn .5s ease-out forwards;
+    animation: slideIn .5s ease-out forwards;
+    -webkit-animation-fill-mode: both;
+    animation-fill-mode: both;
+    background: hsla(0,0%,100%,.93);
+    border-left: 8rpx solid #9085bc;
+    border-radius: 20rpx;
+    box-shadow: 0 8rpx 20rpx rgba(97,83,166,.08);
+    margin: 20rpx 0;
+    padding: 25rpx 30rpx;
+    transition: all .3s cubic-bezier(.25,.46,.45,.94)
+}
+
+.exam-card:nth-child(3n+1) {
+    border-left-color: #f2cbe0
+}
+
+.exam-card:nth-child(3n+2) {
+    border-left-color: #9085bc
+}
+
+.exam-card:nth-child(3n+3) {
+    border-left-color: #a7ccea
+}
+
+@-webkit-keyframes slideIn {
+    from {
+        opacity: 0;
+        -webkit-transform: translateX(20rpx);
+        transform: translateX(20rpx)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: translateX(0);
+        transform: translateX(0)
+    }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        -webkit-transform: translateX(20rpx);
+        transform: translateX(20rpx)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: translateX(0);
+        transform: translateX(0)
+    }
+}
+
+.exam-header {
+    border-bottom: 1px solid rgba(224,224,240,.7);
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    margin-bottom: 16rpx;
+    padding-bottom: 12rpx
+}
+
+.course-name {
+    color: #3b395d;
+    font-size: 34rpx;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 8rpx
+}
+
+.course-id {
+    color: #9085bc;
+    font-size: 24rpx;
+    opacity: .8
+}
+
+.exam-details {
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    gap: 12rpx
+}
+
+.detail-item,.exam-details {
+    display: -webkit-flex;
+    display: flex
+}
+
+.detail-item {
+    -webkit-align-items: center;
+    align-items: center;
+    padding: 4rpx 0
+}
+
+.dot-icon {
+    color: #9085bc;
+    font-size: 50rpx;
+    font-weight: 700;
+    line-height: .5;
+    margin-right: 16rpx
+}
+
+.exam-location,.exam-seat,.exam-time {
+    color: #6153a6;
+    font-size: 28rpx
+}
+
+.exam-seat {
+    font-weight: 500
+}
+
+.global-back {
+    -webkit-align-items: center;
+    align-items: center;
+    background: hsla(0,0%,100%,.8);
+    border-radius: 50%;
+    box-shadow: 0 2rpx 10rpx rgba(0,0,0,.15);
+    display: -webkit-flex;
+    display: flex;
+    height: 70rpx;
+    -webkit-justify-content: center;
+    justify-content: center;
+    left: 20rpx;
+    position: fixed;
+    top: 100rpx;
+    transition: all .2s ease;
+    width: 70rpx;
+    z-index: 9999
+}
+
+.global-back:active {
+    -webkit-transform: scale(.95);
+    transform: scale(.95)
+}
+
+.back-icon {
+    height: 36rpx;
+    width: 36rpx
+}
+
+.expired-card {
+    background: hsla(0,0%,96%,.93);
+    border-left-color: #ccc!important;
+    opacity: .65;
+    overflow: hidden;
+    position: relative
+}
+
+.expired-text {
+    color: #999!important
+}
+
+.sale-icon {
+    height: 120rpx;
+    opacity: .85;
+    position: absolute;
+    right: -10rpx;
+    top: -10rpx;
+    -webkit-transform: rotate(15deg);
+    transform: rotate(15deg);
+    width: 120rpx;
+    z-index: 2
+}

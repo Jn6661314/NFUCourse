@@ -1,0 +1,43 @@
+<view class="privacy-container">
+    <view class="background" style="background-image:url('{{backgroundImage}}')"></view>
+    <view class="title">We Respect Your Privacy</view>
+    <view class="content">
+        <view class="highlight">💖 100% Privacy Protection</view>
+        <view class="privacy-text">
+            <text class="text-line"></text>
+            <text class="text-line"></text>
+            <text class="text-line"></text>
+            <text class="text-line"></text>
+            <text class="text-line"></text>
+            <text class="text-line">小程序不会保存你的任何数据哦</text>
+            <text class="text-line">绝对保护隐私 想你感到安全~</text>
+            <text class="text-line">一切数据都是在你的手机上本地运行的</text>
+            <text class="text-line">所以如果教务系统有课程更改</text>
+            <text class="text-line">或者新学期开始了</text>
+            <text class="text-line">请按下更新课表按钮哦</text>
+            <text class="text-line">它将清除缓存然后更新数据</text>
+            <text class="text-line">然后重新登录就好啦</text>
+            <text class="text-line">♡</text>
+        </view>
+    </view>
+    <view bindtap="switchBackground" class="glass-box">
+        <text>Feel safe & secure with us.</text>
+    </view>
+    <view bindtap="uploadCustomBackground" class="decorative-circle"></view>
+    <view class="decorative-lines"></view>
+    <view class="button-group">
+        <view bindtap="clearCourseCache" class="btn-item">
+            <text class="btn-title">更新课程表</text>
+        </view>
+        <view bindtap="clearGradeCache" class="btn-item">
+            <text class="btn-title">更新成绩单</text>
+        </view>
+        <view bindtap="showAccountInfo" class="btn-item">
+            <text class="btn-title">查看账号密码</text>
+        </view>
+    </view>
+</view>
+<accountdialog bind:close="closeAccountDialog" password="{{password}}" show="{{showAccountDialog}}" username="{{username}}"></accountdialog>
+<view bindtap="goBack" class="global-back" wx:if="{{showBackButton}}">
+    <image class="back-icon" src="/images/back.png"></image>
+</view>

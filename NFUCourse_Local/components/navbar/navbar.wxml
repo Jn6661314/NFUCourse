@@ -1,0 +1,12 @@
+<view class="navbar" style="height:{{statusBarHeight+44}}px;">
+    <view style="height:{{statusBarHeight}}px;"></view>
+    <view class="nav-content" style="height:44px;">
+        <view bindtap="handleBackClick" class="back-btn">
+            <text class="back-icon">←</text>
+        </view>
+        <view class="nav-title">
+            <text class="title" style="color:{{textColor}};">{{title}}</text>
+        </view>
+        <view class="menu-placeholder" style="width:{{menuButtonInfo&&menuButtonInfo.width||87}}px;"></view>
+    </view>
+</view>

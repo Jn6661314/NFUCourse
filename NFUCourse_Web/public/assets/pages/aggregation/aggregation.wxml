@@ -1,0 +1,32 @@
+<view class="container {{timeClass}}">
+    <view class="greeting-wrapper">
+        <view class="greeting-container">
+            <image class="greeting-icon" src="{{timeIcon}}"></image>
+            <text class="greeting-text">{{greeting}}</text>
+        </view>
+    </view>
+    <view class="cards-container">
+        <view class="card-box card-right" wx:for="{{colorItems}}" wx:key="index">
+            <view bindtap="handleTap" bindtouchend="touchEnd" bindtouchstart="touchStart" class="color-card {{item.textClass}} {{activeIndex===index?'active':''}}" data-index="{{index}}" hoverClass="card-hover" style="background-color:{{item.hex}};">
+                <view class="stamp-decoration">
+                    <image class="stamp-star stamp-star-1" mode="aspectFit" src="./images/stamps/star1.svg"></image>
+                    <image class="stamp-star stamp-star-2" mode="aspectFit" src="./images/stamps/star2.svg"></image>
+                    <image class="stamp-star stamp-star-3" mode="aspectFit" src="./images/stamps/star3.svg"></image>
+                </view>
+                <view class="card-content content-left">
+                    <text class="color-name" wx:if="{{!item.needMultiline}}">{{item.name}}</text>
+                    <view class="color-name multiline-name" wx:if="{{item.needMultiline}}">
+                        <text class="name-primary">{{item.namePrimary}}</text>
+                        <text class="name-secondary">{{item.nameSecondary}}</text>
+                    </view>
+                    <view class="decorative-line" data-color="{{item.hex}}">
+                        <view class="decorative-line-inner"></view>
+                    </view>
+                </view>
+                <view class="postmark-container">
+                    <image class="postmark-image" mode="aspectFit" src="{{postmarkSrc}}"></image>
+                </view>
+            </view>
+        </view>
+    </view>
+</view>

@@ -1,0 +1,73 @@
+<view class="status-bar"></view>
+<scroll-view enhanced scrollY class="container" showScrollbar="{{false}}">
+    <view class="main-title-section">
+        <text class="title">成绩总览</text>
+        <text class="update-time">更新于 {{updateTime}}</text>
+    </view>
+    <block wx:if="{{loading}}">
+        <view class="skeleton-card" wx:for="[1,2,3]" wx:key="index">
+            <view class="skeleton-line" style="width:60%"></view>
+            <view class="skeleton-line" style="width:40%"></view>
+        </view>
+    </block>
+    <block wx:else>
+        <view class="empty-state" wx:if="{{scoreList.length===0}}">
+            <image class="empty-icon" src="/images/empty-document.png"></image>
+            <text class="empty-text">暂无成绩数据</text>
+        </view>
+        <view bindtap="toggleSemester" class="semester-card {{item.isOpen?'open':''}}" data-index="{{index}}" wx:for="{{scoreList}}" wx:key="year-semester">
+            <view class="card-header">
+                <view class="academic-info">
+                    <text class="year">{{item.year}}学年</text>
+                    <text class="semester">{{item.semester}}学期</text>
+                </view>
+                <image class="arrow" src="/images/exam.png"></image>
+            </view>
+            <view class="course-list" wx:if="{{item.isOpen}}">
+                <view class="course-item" wx:for="{{item.courses}}" wx:key="name">
+                    <view class="course-info">
+                        <view class="course-header">
+                            <text class="course-name">{{item.name}}</text>
+                            <text class="course-teacher"> ⭐️{{item.teacher}}</text>
+                        </view>
+                        <view class="course-type-container">
+                            <view class="nature-box">
+                                <text class="course-nature">{{item.nature}}</text>
+                            </view>
+                            <view catchtap="showCourseDetail" class="cloud-button" data-course="{{item}}">
+                                <text class="cloud-icon">☁️</text>
+                            </view>
+                        </view>
+                    </view>
+                    <view class="score-box">
+                        <text class="score">{{item.score||'-'}}</text>
+                        <text class="credit">绩点 {{item.grade_point}}</text>
+                    </view>
+                </view>
+            </view>
+            <view class="average-grade">
+                <text>GPA: {{item.averageGradePoint}}</text>
+            </view>
+        </view>
+        <view class="cgpa-container">
+            <view class="cgpa-card">
+                <text class="cgpa-label">CGPA</text>
+                <text class="cgpa-value">{{overallGPA}}</text>
+            </view>
+        </view>
+    </block>
+</scroll-view>
+<view bindtap="goBack" class="global-back" wx:if="{{showBackButton}}">
+    <image class="back-icon" src="/images/back1.png"></image>
+</view>
+<view class="loading-overlay" wx:if="{{loading}}">
+    <view class="loading-content">
+        <view class="spinner">
+            <view class="dot dot1"></view>
+            <view class="dot dot2"></view>
+            <view class="dot dot3"></view>
+        </view>
+        <text class="loading-text">正在拉取成绩哦 会有点慢的 宝</text>
+    </view>
+</view>
+<gradedetail bindclose="closeGradeDetail" courseInfo="{{currentCourseInfo}}" show="{{showGradeDetail}}"></gradedetail>

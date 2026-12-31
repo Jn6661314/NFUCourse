@@ -1,0 +1,28 @@
+<view class="container">
+    <view class="heart-icon animate-heart">❤</view>
+    <view class="title">Thank You</view>
+    <view class="content">
+        <view class="text-box fade-in">非常幸运能在这里与你相遇</view>
+        <view class="text-box fade-in">非常感谢你喜欢这个小程序</view>
+        <view class="text-box fade-in">如果你有什么好的想法、好的设计</view>
+        <view class="text-box fade-in">更好的界面、更好的 Logo、更好的配色等等</view>
+        <view class="text-box fade-in">或者小程序出了任何问题</view>
+        <view class="text-box fade-in">都超级欢迎你来找我哦</view>
+        <view class="text-box fade-in special-text">因为它本就是为你而存在的 ✨</view>
+        <view class="text-box fade-in">🎀</view>
+    </view>
+    <view bindtap="toggleEnvelope" class="envelope {{isEnvelopeOpen?'open':''}}">
+        <view class="envelope-top"></view>
+        <view class="envelope-body" wx:if="{{isEnvelopeOpen}}">
+            <view bindtap="handleCardClick" class="contact-item" data-type="wechat">
+                <text class="contact-text">Wechat: Zero__Night</text>
+            </view>
+            <view bindtap="handleCardClick" class="contact-item" data-type="email">
+                <text class="contact-text">Email: candy_night@163.com</text>
+            </view>
+        </view>
+    </view>
+    <view bindtap="goBack" class="global-back" wx:if="{{showBackButton}}">
+        <image class="back-icon" src="/images/back.png"></image>
+    </view>
+</view>

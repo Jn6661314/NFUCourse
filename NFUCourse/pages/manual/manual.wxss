@@ -1,0 +1,141 @@
+@-webkit-keyframes slideInFromLeft {
+    0% {
+        opacity: 0;
+        -webkit-transform: translateX(100%);
+        transform: translateX(100%)
+    }
+
+    100% {
+        opacity: 1;
+        -webkit-transform: translateX(0);
+        transform: translateX(0)
+    }
+}
+
+@keyframes slideInFromLeft {
+    0% {
+        opacity: 0;
+        -webkit-transform: translateX(100%);
+        transform: translateX(100%)
+    }
+
+    100% {
+        opacity: 1;
+        -webkit-transform: translateX(0);
+        transform: translateX(0)
+    }
+}
+
+.container {
+    -webkit-animation: slideInFromLeft .8s ease;
+    animation: slideInFromLeft .8s ease;
+    background: linear-gradient(180deg,#fff8f0,#fef6eb);
+    font-family: Helvetica Neue,sans-serif;
+    min-height: 100vh;
+    padding: 40rpx
+}
+
+.header {
+    margin-bottom: 40rpx;
+    margin-top: 30rpx;
+    text-align: center
+}
+
+.title {
+    color: #6a4c93;
+    font-size: 40rpx;
+    font-weight: 700
+}
+
+.subtitle {
+    color: #a088a1;
+    font-size: 26rpx;
+    margin-top: 10rpx
+}
+
+.section {
+    -webkit-align-items: center;
+    align-items: center;
+    background: #fff;
+    border-radius: 20rpx;
+    box-shadow: 0 10rpx 20rpx rgba(0,0,0,.1);
+    display: -webkit-flex;
+    display: flex;
+    margin-bottom: 30rpx;
+    padding: 30rpx;
+    transition: all .3s ease-in-out
+}
+
+.section:hover {
+    -webkit-transform: scale(1.02);
+    transform: scale(1.02)
+}
+
+.icon {
+    font-size: 50rpx;
+    margin-right: 20rpx
+}
+
+.content {
+    -webkit-flex: 1;
+    flex: 1
+}
+
+.section-title {
+    color: #333;
+    font-size: 32rpx;
+    font-weight: 700
+}
+
+.spacing {
+    height: 10rpx
+}
+
+.section-content {
+    color: #666;
+    font-size: 27rpx;
+    margin-top: 10rpx
+}
+
+.global-back {
+    -webkit-align-items: center;
+    align-items: center;
+    background: rgba(0,0,0,.3);
+    border-radius: 50%;
+    display: -webkit-flex;
+    display: flex;
+    height: 64rpx;
+    -webkit-justify-content: center;
+    justify-content: center;
+    left: 20rpx;
+    position: fixed;
+    top: 100rpx;
+    width: 64rpx;
+    z-index: 9999
+}
+
+.back-icon {
+    height: 40rpx;
+    width: 40rpx
+}
+
+.bottom-toast {
+    background-color: hsla(0,0%,100%,.8);
+    border-radius: 12px;
+    bottom: 20%;
+    box-shadow: 0 4px 10px rgba(0,0,0,.2);
+    color: rgba(97,164,240,.733);
+    left: 50%;
+    opacity: 1;
+    padding: 8px 16px;
+    position: fixed;
+    -webkit-transform: translateX(-50%);
+    transform: translateX(-50%);
+    z-index: 1000
+}
+
+.toasts-text {
+    font-size: 14px;
+    margin: 0;
+    text-align: center
+}

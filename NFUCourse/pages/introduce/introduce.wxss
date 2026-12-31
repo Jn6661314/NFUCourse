@@ -1,0 +1,217 @@
+.container {
+    -webkit-align-items: center;
+    align-items: center;
+    background: radial-gradient(circle,hsla(0,100%,98%,.9) 30%,#ffe6e6 80%);
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    height: 100vh;
+    -webkit-justify-content: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 40rpx;
+    position: relative
+}
+
+.heart-icon {
+    -webkit-animation: heartBeat 2s ease-in-out infinite;
+    animation: heartBeat 2s ease-in-out infinite;
+    color: #ff6b6b;
+    font-size: 80rpx;
+    margin-bottom: 40rpx
+}
+
+.title {
+    background: linear-gradient(120deg,#ff6b6b,#ffb8b8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: 50rpx;
+    font-weight: 700;
+    letter-spacing: 3rpx;
+    margin-bottom: 50rpx;
+    text-transform: uppercase
+}
+
+.content {
+    margin-bottom: 60rpx
+}
+
+.text-box {
+    -webkit-animation: fadeInText 1.2s ease-in-out forwards;
+    animation: fadeInText 1.2s ease-in-out forwards;
+    color: hsla(0,0%,40%,.85);
+    font-size: 32rpx;
+    line-height: 1.8;
+    margin: 12rpx 0;
+    opacity: 0;
+    text-align: center
+}
+
+.text-box:nth-child(1) {
+    -webkit-animation-delay: .2s;
+    animation-delay: .2s
+}
+
+.text-box:nth-child(2) {
+    -webkit-animation-delay: .4s;
+    animation-delay: .4s
+}
+
+.text-box:nth-child(3) {
+    -webkit-animation-delay: .6s;
+    animation-delay: .6s
+}
+
+.text-box:nth-child(4) {
+    -webkit-animation-delay: .8s;
+    animation-delay: .8s
+}
+
+.text-box:nth-child(5) {
+    -webkit-animation-delay: 1s;
+    animation-delay: 1s
+}
+
+.text-box:nth-child(6) {
+    -webkit-animation-delay: 1.2s;
+    animation-delay: 1.2s
+}
+
+.text-box:nth-child(7) {
+    -webkit-animation-delay: 1.4s;
+    animation-delay: 1.4s
+}
+
+.special-text {
+    color: #ff6b6b;
+    font-size: 36rpx;
+    font-weight: 700
+}
+
+.envelope {
+    background: #fff;
+    border-radius: 30rpx;
+    box-shadow: 0 10rpx 30rpx hsla(0,100%,86%,.3);
+    cursor: pointer;
+    overflow: hidden;
+    padding: 20rpx;
+    position: relative;
+    transition: -webkit-transform .3s ease-in-out;
+    transition: transform .3s ease-in-out;
+    transition: transform .3s ease-in-out,-webkit-transform .3s ease-in-out;
+    width: 80%
+}
+
+.envelope-top {
+    background: #ffd6d6;
+    -webkit-clip-path: polygon(0 100%,50% 0,100% 100%);
+    clip-path: polygon(0 100%,50% 0,100% 100%);
+    height: 50rpx;
+    left: 50%;
+    position: absolute;
+    top: -40rpx;
+    -webkit-transform: translateX(-50%) rotateX(0deg);
+    transform: translateX(-50%) rotateX(0deg);
+    transition: -webkit-transform .4s ease-in-out;
+    transition: transform .4s ease-in-out;
+    transition: transform .4s ease-in-out,-webkit-transform .4s ease-in-out;
+    width: 100%
+}
+
+.envelope.open .envelope-top {
+    -webkit-transform: translateX(-50%) rotateX(-30deg);
+    transform: translateX(-50%) rotateX(-30deg)
+}
+
+.envelope-page {
+    background: hsla(0,0%,100%,.9);
+    border-radius: 10rpx;
+    padding: 40rpx;
+    transition: opacity .4s ease-in-out
+}
+
+.contact-item {
+    color: #555;
+    display: -webkit-flex;
+    display: flex;
+    font-size: 30rpx;
+    -webkit-justify-content: center;
+    justify-content: center;
+    padding: 20rpx
+}
+
+@-webkit-keyframes heartBeat {
+    0%,100% {
+        -webkit-transform: scale(1);
+        transform: scale(1)
+    }
+
+    50% {
+        -webkit-transform: scale(1.1);
+        transform: scale(1.1)
+    }
+}
+
+@keyframes heartBeat {
+    0%,100% {
+        -webkit-transform: scale(1);
+        transform: scale(1)
+    }
+
+    50% {
+        -webkit-transform: scale(1.1);
+        transform: scale(1.1)
+    }
+}
+
+@-webkit-keyframes fadeInText {
+    from {
+        opacity: 0;
+        -webkit-transform: translateY(10rpx);
+        transform: translateY(10rpx)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: translateY(0);
+        transform: translateY(0)
+    }
+}
+
+@keyframes fadeInText {
+    from {
+        opacity: 0;
+        -webkit-transform: translateY(10rpx);
+        transform: translateY(10rpx)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: translateY(0);
+        transform: translateY(0)
+    }
+}
+
+.global-back {
+    -webkit-align-items: center;
+    align-items: center;
+    background: rgba(0,0,0,.3);
+    border-radius: 50%;
+    display: -webkit-flex;
+    display: flex;
+    height: 64rpx;
+    -webkit-justify-content: center;
+    justify-content: center;
+    left: 20rpx;
+    position: fixed;
+    top: 100rpx;
+    width: 64rpx;
+    z-index: 9999
+}
+
+.back-icon {
+    height: 40rpx;
+    width: 40rpx
+}

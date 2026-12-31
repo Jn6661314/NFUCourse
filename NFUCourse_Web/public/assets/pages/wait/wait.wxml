@@ -1,0 +1,18 @@
+<view class="container">
+    <view class="content">
+        <view class="cloud">
+            <view class="tear tear1"></view>
+            <view class="tear tear2"></view>
+        </view>
+        <text class="title">Sorry </text>
+        <text class="subtitle">这个功能还在开发~</text>
+        <view class="message-box">
+            <text class="message">勤劳的开发者正在通宵中</text>
+            <text class="message">预计会在星光到来前恢复服务</text>
+            <text class="message">请先喝杯☕️</text>
+        </view>
+    </view>
+</view>
+<view bindtap="goBack" class="global-back" wx:if="{{showBackButton}}">
+    <image class="back-icon" src="/images/back2.png"></image>
+</view>

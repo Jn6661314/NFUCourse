@@ -1,0 +1,277 @@
+.container-bg {
+    border-top-left-radius: 40rpx;
+    bottom: 0;
+    height: calc(200rpx);
+    pointer-events: none;
+    z-index: 9998
+}
+
+.container,.container-bg {
+    background: #fff;
+    border-top-right-radius: 40rpx;
+    left: 0;
+    position: fixed;
+    right: 0
+}
+
+.container {
+    -webkit-animation: slideUp .6s ease-out forwards;
+    animation: slideUp .6s ease-out forwards;
+    border-top-left-radius: 40px;
+    bottom: 140rpx;
+    box-shadow: 0 -4rpx 10rpx rgba(0,0,0,.1);
+    height: 960rpx;
+    z-index: 9999
+}
+
+@-webkit-keyframes slideUp {
+    0% {
+        opacity: 0;
+        -webkit-transform: translateY(100%);
+        transform: translateY(100%)
+    }
+
+    100% {
+        opacity: 1;
+        -webkit-transform: translateY(0);
+        transform: translateY(0)
+    }
+}
+
+@keyframes slideUp {
+    0% {
+        opacity: 0;
+        -webkit-transform: translateY(100%);
+        transform: translateY(100%)
+    }
+
+    100% {
+        opacity: 1;
+        -webkit-transform: translateY(0);
+        transform: translateY(0)
+    }
+}
+
+.header {
+    -webkit-align-items: center;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    padding: 16rpx 32rpx
+}
+
+.title {
+    color: #333;
+    -webkit-flex: 1;
+    flex: 1;
+    font-size: 36rpx;
+    font-weight: 700;
+    text-align: center
+}
+
+.close-btn {
+    color: #999;
+    cursor: pointer;
+    font-size: 48rpx
+}
+
+.semester-selector {
+    display: -webkit-flex;
+    display: flex;
+    gap: 20rpx;
+    -webkit-justify-content: center;
+    justify-content: center;
+    margin: 30rpx 0
+}
+
+.semester-btn {
+    border-radius: 30rpx;
+    box-shadow: 0 2rpx 8rpx rgba(0,0,0,.15);
+    box-sizing: border-box;
+    color: #fff;
+    font-size: 28rpx;
+    font-weight: 700;
+    line-height: 60rpx;
+    padding: 12rpx 40rpx;
+    transition: all .3s ease
+}
+
+.semester-btn,.semester-btn.default {
+    -webkit-align-items: center;
+    align-items: center;
+    display: -webkit-flex;
+    display: flex;
+    height: 60rpx;
+    -webkit-justify-content: center;
+    justify-content: center
+}
+
+.semester-btn.default {
+    border-radius: 50%;
+    padding: 0;
+    width: 60rpx
+}
+
+.semester-btn:active {
+    opacity: .9;
+    -webkit-transform: scale(.95);
+    transform: scale(.95)
+}
+
+.reset-icon {
+    height: 36rpx;
+    width: 36rpx
+}
+
+.month-switcher {
+    -webkit-align-items: center;
+    align-items: center;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: center;
+    justify-content: center;
+    margin-bottom: 24rpx
+}
+
+.month-text {
+    color: #333;
+    font-size: 32rpx;
+    font-weight: 700;
+    margin: 0 24rpx
+}
+
+.arrow-btn {
+    color: #7b61ff;
+    cursor: pointer;
+    font-size: 48rpx;
+    padding: 0 24rpx
+}
+
+.weekdays {
+    display: grid;
+    grid-template-columns: repeat(7,1fr);
+    margin-bottom: 24rpx
+}
+
+.weekday {
+    color: #666;
+    font-size: 28rpx;
+    font-weight: 700;
+    text-align: center
+}
+
+.date-grid {
+    display: grid;
+    gap: 16rpx;
+    grid-template-columns: repeat(7,1fr);
+    margin-bottom: 40rpx;
+    padding: 0 20rpx
+}
+
+.date-item {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-align-items: center;
+    align-items: center;
+    border-radius: 50%;
+    cursor: pointer;
+    display: -webkit-flex;
+    display: flex;
+    font-size: 28rpx;
+    height: 80rpx;
+    -webkit-justify-content: center;
+    justify-content: center;
+    outline: none;
+    transition: background .3s,color .3s;
+    -webkit-user-select: none;
+    user-select: none;
+    width: 80rpx
+}
+
+.date-item::selection,.date-item:active,.date-item:focus {
+    -webkit-tap-highlight-color: transparent;
+    background-color: initial;
+    box-shadow: none;
+    outline: none
+}
+
+.date-item:hover {
+    background-color: #f5f5f5
+}
+
+.monday-date {
+    border: 1px dashed #7b61ff;
+    position: relative
+}
+
+.selected-date {
+    background: #7b61ff;
+    color: #fff
+}
+
+.time-list {
+    margin: 24rpx 0;
+    white-space: nowrap
+}
+
+.time-item {
+    border: 1px solid #eee;
+    border-radius: 40rpx;
+    display: inline-block;
+    margin-right: 24rpx;
+    padding: 16rpx 32rpx;
+    transition: background .3s,color .3s
+}
+
+.selected-time {
+    background: #7b61ff;
+    border-color: #7b61ff;
+    color: #fff
+}
+
+.footer {
+    -webkit-align-items: center;
+    align-items: center;
+    border-top: 1px solid #eee;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    margin-top: 40rpx;
+    padding: 0 24rpx
+}
+
+.selected-info {
+    color: #3f3e3e;
+    -webkit-flex: 1;
+    flex: 1;
+    font-size: 30rpx;
+    margin-left: 10rpx;
+    text-align: center;
+    text-align: left
+}
+
+.next-btn,.selected-info {
+    font-weight: 700;
+    margin-top: 30rpx
+}
+
+.next-btn {
+    background: #7b61ff;
+    border-radius: 40rpx;
+    color: #fff;
+    cursor: pointer;
+    font-size: 28rpx;
+    margin-right: 10rpx;
+    padding: 16rpx 32rpx;
+    text-align: center;
+    transition: background .3s ease;
+    width: auto
+}
+
+.next-btn:hover {
+    background: #6a4fcf
+}

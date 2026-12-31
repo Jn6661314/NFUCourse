@@ -1,0 +1,51 @@
+<view catchtouchmove="true" class="mask {{show?'show':''}}">
+    <view bindtap="close" class="backdrop"></view>
+    <view bindtouchend="handleTouchEnd" bindtouchmove="handleTouchMove" bindtouchstart="handleTouchStart" class="card-container {{show?'show':''}}">
+        <view class="tape-decoration"></view>
+        <view class="card">
+            <swiper bindchange="onSwiperChange" circular="true" class="swiper-box" current="{{currentAnnouncementIndex}}" duration="600">
+                <swiper-item class="swiper-item" wx:for="{{announcements}}" wx:for-index="idx" wx:key="id">
+                    <scroll-view scrollY class="content-scroll" enhanced="true" showScrollbar="false">
+                        <view class="inner-content">
+                            <view class="icon-section">
+                                <view class="pulse-ring"></view>
+                                <text class="main-emoji">{{item.icon}}</text>
+                            </view>
+                            <view class="title-area">
+                                <view class="title-prefix">"</view>
+                                <view class="title-text">{{item.title}}</view>
+                                <view class="title-suffix">"</view>
+                            </view>
+                            <view class="text-body">
+                                <block wx:for="{{item.content}}" wx:for-item="content" wx:key="index">
+                                    <view class="text-paragraph" wx:if="{{content.type==='text'}}">{{content.text}}</view>
+                                    <view class="image-wrapper" wx:elif="{{content.type==='image'}}">
+                                        <image bindtap="previewImage" class="content-image" data-url="{{content.url}}" mode="widthFix" src="{{content.url}}"></image>
+                                    </view>
+                                </block>
+                            </view>
+                        </view>
+                    </scroll-view>
+                </swiper-item>
+            </swiper>
+            <view class="footer-section">
+                <view class="pagination">
+                    <view class="dot {{index===currentAnnouncementIndex?'active':''}}" wx:for="{{announcements}}" wx:key="index"></view>
+                </view>
+                <button bindtap="confirm" class="love-btn {{countdown>0?'waiting':''}}" hoverClass="btn-hover">
+                    <view class="btn-content">
+                        <text wx:if="{{countdown>0}}">收到啦{{countdown}}s</text>
+                        <text wx:else>收到啦❤️</text>
+                    </view>
+                    <view class="btn-background"></view>
+                </button>
+            </view>
+            <view bindtap="prevAnnouncement" class="side-nav left" wx:if="{{announcements.length>1}}">
+                <view class="nav-circle">←</view>
+            </view>
+            <view bindtap="nextAnnouncement" class="side-nav right" wx:if="{{announcements.length>1}}">
+                <view class="nav-circle">→</view>
+            </view>
+        </view>
+    </view>
+</view>

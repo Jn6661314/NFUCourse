@@ -1,0 +1,19 @@
+<view class="container">
+    <view class="header">
+        <text class="title">🌸 南苑Course使用手册 🌸</text>
+    </view>
+    <view bindtap="handleSubscribeClick" class="section" wx:for="{{sections}}" wx:key="index">
+        <view class="icon">{{item.icon}}</view>
+        <view class="content">
+            <text class="section-title">{{item.title}}</text>
+            <view class="spacing"></view>
+            <text class="section-content">{{item.content}}</text>
+        </view>
+    </view>
+    <view class="bottom-toast" wx:if="{{showBottomToast}}">
+        <text class="toasts-text">提醒次数+1</text>
+    </view>
+    <view bindtap="goBack" class="global-back" wx:if="{{showBackButton}}">
+        <image class="back-icon" src="/images/back.png"></image>
+    </view>
+</view>

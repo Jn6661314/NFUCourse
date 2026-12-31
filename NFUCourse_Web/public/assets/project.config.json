@@ -1,0 +1,25 @@
+{
+  "description": "南苑Course 本地化还原项目",
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": false,
+    "enhance": false,
+    "postcss": false,
+    "minified": false,
+    "compileHotReLoad": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.13.2",
+  "appid": "touristappid",
+  "projectname": "NFUCourse",
+  "condition": {}
+}

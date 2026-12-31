@@ -1,0 +1,46 @@
+<view class="container">
+    <view class="header">
+        <text class="title">考试日程</text>
+    </view>
+    <view class="student-info" wx:if="{{studentInfo}}">
+        <view class="student-name">{{studentInfo.name}}</view>
+        <view class="student-id">{{studentInfo.sid}}</view>
+        <view class="term-info" wx:if="{{termInfo}}">{{termInfo.year}}-{{termInfo.term==1?'上':'下'}}学期</view>
+    </view>
+    <view class="content">
+        <view class="loading" wx:if="{{loading}}">
+            <view class="loader"></view>
+            <text>正在加载考试信息...</text>
+        </view>
+        <view class="error-container" wx:if="{{errorMessage}}">
+            <image class="error-icon" mode="aspectFit" src="/images/empty-document.png"></image>
+            <text class="error-text">{{errorMessage}}</text>
+        </view>
+        <view class="exam-list" wx:if="{{examList.length>0}}">
+            <view class="exam-card {{item.isExpired?'expired-card':''}}" wx:for="{{examList}}" wx:key="courseId">
+                <image class="sale-icon" mode="aspectFit" src="/images/sale.png" wx:if="{{item.isExpired}}"></image>
+                <view class="exam-header">
+                    <text class="course-name {{item.isExpired?'expired-text':''}}">{{item.courseName}}</text>
+                    <text class="course-id {{item.isExpired?'expired-text':''}}">{{item.courseId}}</text>
+                </view>
+                <view class="exam-details">
+                    <view class="detail-item">
+                        <text class="dot-icon {{item.isExpired?'expired-text':''}}">·</text>
+                        <text class="exam-time {{item.isExpired?'expired-text':''}}">{{item.examTime}}</text>
+                    </view>
+                    <view class="detail-item">
+                        <text class="dot-icon {{item.isExpired?'expired-text':''}}">·</text>
+                        <text class="exam-location {{item.isExpired?'expired-text':''}}">{{item.location}}</text>
+                    </view>
+                    <view class="detail-item">
+                        <text class="dot-icon {{item.isExpired?'expired-text':''}}">·</text>
+                        <text class="exam-seat {{item.isExpired?'expired-text':''}}">座位号: {{item.seatNumber}}</text>
+                    </view>
+                </view>
+            </view>
+        </view>
+    </view>
+    <view bindtap="goBack" class="global-back" wx:if="{{showBackButton}}">
+        <image class="back-icon" src="/images/back3.png"></image>
+    </view>
+</view>

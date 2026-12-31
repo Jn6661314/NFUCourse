@@ -1,0 +1,17 @@
+<view bindtap="createRipple" class="container">
+    <view class="glow-layer">
+        <view class="glow" style="top:{{item.top}}px;left:{{item.left}}px;animation-delay:{{item.delay}}s;" wx:for="{{glows}}" wx:key="index"></view>
+    </view>
+    <view class="dynamic-background"></view>
+    <view class="text-container">
+        <text class="fade-text" style="animation-delay:{{index*0.1}}s;" wx:for="{{currentText}}" wx:key="index">{{item}}</text>
+    </view>
+    <view class="ripple" style="top:{{item.y}}px;left:{{item.x}}px;" wx:for="{{ripples}}" wx:key="index"></view>
+    <view class="contact-container" wx:if="{{showContact}}">
+        <text bindtap="copyText" class="contact-text" data-text="Zero__Night">WeChat: Zero__Night</text>
+        <text bindtap="copyText" class="contact-text" data-text="candy_night@163.com">Email: candy_night@163.com</text>
+    </view>
+</view>
+<view bindtap="goBack" class="global-back" wx:if="{{showBackButton}}">
+    <image class="back-icon" src="/images/back4.png"></image>
+</view>

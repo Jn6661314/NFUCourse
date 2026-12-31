@@ -1,0 +1,77 @@
+<import src="./pages/schedule/schedule.wxml"></import>
+<starttime bind:close="closeStartTimePopup" bind:confirm="handleStartTimeSelect" bind:resetdefault="handleDefaultReset" gradientStyle="{{gradientStyle}}" selectedDate="{{selectedDate}}" wx:if="{{showStartTimePopup}}"></starttime>
+<scroll-view scrollY class="container" enableFlex="true">
+    <view class="header">
+        <view class="background-layer old-layer" style="background-image:{{oldGradientStyle||gradientStyle}}"></view>
+        <view class="background-layer new-layer {{isTransitioning?'fade-in':''}}" style="background-image:{{gradientStyle}}"></view>
+        <view class="user-info">
+            <image bindtap="changeAvatar" class="avatar clickable" mode="aspectFit" src="{{user.avatar}}"></image>
+            <text bindtap="startEditName" class="username" wx:if="{{!editingName}}">{{user.name}}</text>
+            <input bindblur="finishEditName" bindconfirm="finishEditName" class="username-input" confirmType="done" focus="{{editingName}}" maxlength="30" value="{{user.name}}" wx:if="{{editingName}}"></input>
+        </view>
+    </view>
+    <view class="card">
+        <text class="title">✨</text>
+        <view class="settings-list">
+            <block wx:for="{{settings}}" wx:key="key">
+                <view bindtap="goToPage" class="setting-item clickable" data-path="{{item.path}}" wx:if="{{item.type!=='switch'&&item.name!=='StartTime | 学期时间'}}">
+                    <image class="icon" src="{{item.icon}}"></image>
+                    <text class="text">{{item.name}}</text>
+                    <text class="arrow">›</text>
+                </view>
+                <view bindtap="openStartTimePopup" class="setting-item clickable" wx:if="{{item.name==='StartTime | 学期时间'}}">
+                    <image class="icon" src="{{item.icon}}"></image>
+                    <text class="text">{{item.name}}</text>
+                    <text class="arrow">›</text>
+                </view>
+                <view class="setting-item switch-item clickable" wx:if="{{item.type==='switch'}}">
+                    <image class="icon" src="{{item.icon}}"></image>
+                    <text class="text">{{item.name}}</text>
+                    <switch bindchange="toggleSwitch" checked="{{item.value}}" class="switch-hidden" data-key="{{item.key}}"></switch>
+                    <view bindtap="toggleSwitchManual" class="custom-switch {{item.value?'switch-on':'switch-off'}}" data-key="{{item.key}}" style="{{item.value?'background: '+switchBackground:''}}">
+                        <view class="switch-handle"></view>
+                    </view>
+                </view>
+            </block>
+        </view>
+        <view class="custom-toast" wx:if="{{showCustomToast}}">
+            <image class="toast-gif" mode="scaleToFill" src="https://c-ssl.duitang.com/uploads/blog/202109/18/20210918223743_94a47.gif"></image>
+            <text class="toast-text">订阅成功</text>
+        </view>
+        <view animation="{{timerAnimation}}" bindtap="handleTimerClick" class="timer-container">
+            <text bindtap="handleSubscribeClick" class="timer-title">We're already together</text>
+            <view bindtap="handleSubscribeClick" class="timer">
+                <view class="time-block">
+                    <text class="time-number">{{days}}</text>
+                    <text class="time-label">DAYS</text>
+                </view>
+                <text class="time-separator">:</text>
+                <view class="time-block">
+                    <text class="time-number">{{hours}}</text>
+                    <text class="time-label">HRS</text>
+                </view>
+                <text class="time-separator">:</text>
+                <view class="time-block">
+                    <text class="time-number">{{minutes}}</text>
+                    <text class="time-label">MIN</text>
+                </view>
+            </view>
+        </view>
+        <view class="transparent-placeholder"></view>
+        <view class="emoji-container" hidden="{{!emoji}}">
+            <text animation="{{emojiAnimation}}" class="emoji-text">{{emoji}}</text>
+        </view>
+    </view>
+</scroll-view>
+<view class="bottom-toast" wx:if="{{showBottomToast}}">
+    <text class="toasts-text">提醒次数+1</text>
+</view>
+<view class="date-toast {{showDateToast?'date-toast-show':''}}" wx:if="{{showDateToast}}">
+    <view class="date-toast-content">
+        <view class="date-toast-icon" style="background:{{gradientStyle||'linear-gradient(135deg, #7B61FF, #9C8FFF)'}}">{{toastEmoji}}</view>
+        <view class="date-toast-text">
+            <view class="date-toast-title">{{toastTitle||'开学日期设置成功啦～'}}</view>
+            <view class="date-toast-date">{{toastDate}}</view>
+        </view>
+    </view>
+</view>

@@ -1,0 +1,38 @@
+<view class="container">
+    <view class="bg-gradient" style="{{gradientStyle}}"></view>
+    <image class="logo" mode="widthFix" src="http://127.0.0.1:8787/uploads/nest/avatars/logo2.png"></image>
+    <view class="title">NFU Schedule</view>
+    <view class="login-box">
+        <view class="input-group">
+            <text class="input-label">学号</text>
+            <input bindinput="onInput" data-field="username" placeholder="输入学号哦♡" value="{{username}}"></input>
+            <view class="divider"></view>
+        </view>
+        <view class="input-group">
+            <text class="input-label">密码</text>
+            <input bindinput="onInput" data-field="password" placeholder="输入密码哦♡（可能有大小写特殊符号的）" type="text" value="{{password}}"></input>
+            <view class="divider"></view>
+        </view>
+    </view>
+    <button bindtap="onLogin" class="login-btn">登录</button>
+    <view class="loading-overlay" wx:if="{{showLoadingDialog}}">
+        <view class="loading-content">
+            <image class="loading-gif" mode="widthFix" src="https://c-ssl.duitang.com/uploads/blog/202404/26/8gSx1EWHgnGOYn.gif"></image>
+            <text class="loading-text">正在进入哦 第一次会比较久的</text>
+        </view>
+    </view>
+    <view class="info-dialog-overlay" wx:if="{{showInfoDialog}}">
+        <view class="info-dialog-content">
+            <view class="info-dialog-title">{{infoDialogTitle}}</view>
+            <view class="info-dialog-message-container">
+                <text class="info-dialog-message" selectable="true">{{infoDialogContent}}</text>
+                <view class="wechat-copy-row" wx:if="{{showWeChatCopy}}">
+                    <text class="wechat-id-label">Wechat：</text>
+                    <text class="wechat-id" selectable="true">{{weChatId}}</text>
+                    <button bindtap="copyWeChatId" class="copy-btn" size="mini">复制</button>
+                </view>
+            </view>
+            <button bindtap="hideInfoDialog" class="info-dialog-btn" hoverClass="info-dialog-btn-hover">我知道了</button>
+        </view>
+    </view>
+</view>
