@@ -41,7 +41,7 @@ WATCH = [
     "NFUCourse_Web/public/assets",
     "NFUCourse_Android/AndroidManifest.xml",
     "NFUCourse_Android/build.py",
-    "NFUCourse_Android/*.java",
+    "NFUCourse_Android/src",
     "README.md",
     "LICENSE",
     ".gitignore",
