@@ -48,10 +48,10 @@ const ANNOUNCEMENTS = [
 ];
 
 const APP_UPDATE = {
-  version: '1.0.4',
-  versionCode: 5,
-  hotUpdateVersion: '1.0.4',
-  notes: '修复公告每次打开重复弹出（消除远程配置版本竞态并同步落盘）；修复切换未开学学期出现负周数与课程消失；修复网页端下载按钮不显示。1.0.3 及以下免重装热更新即可生效。'
+  version: '1.0.5',
+  versionCode: 6,
+  hotUpdateVersion: '1.0.5',
+  notes: '修复自动学期获取成下学期课表（教务提前开放下学期时按日期锁定当前学期并纠偏缓存）；新增自定义界面文字大小（小/标准/大/特大，双端持久化）；修复点击顶部祝福语后壁纸页左侧时间列与课程布局异常；全量回归确认版。'
 };
 
 function send(res, data, status = 200, type = 'application/json; charset=utf-8') {
