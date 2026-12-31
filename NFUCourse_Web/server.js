@@ -48,10 +48,10 @@ const ANNOUNCEMENTS = [
 ];
 
 const APP_UPDATE = {
-  version: '1.0.1',
-  versionCode: 2,
-  hotUpdateVersion: '1.0.1',
-  notes: '修复每次进入 APP 需要重新登录（登录态跨启动持久化）与上课提醒开关切页后显示关闭的问题；免重装热更新即可生效。'
+  version: '1.0.2',
+  versionCode: 3,
+  hotUpdateVersion: '1.0.2',
+  notes: '固定本地服务端口并改为 Java 原生持久化登录态，彻底修复每次启动都要重新登录；同时修复网页端安装包版本显示与缓存问题。1.0.0 用户请覆盖安装 1.0.2（签名不变，不丢数据）。'
 };
 
 function send(res, data, status = 200, type = 'application/json; charset=utf-8') {
@@ -61,6 +61,7 @@ function send(res, data, status = 200, type = 'application/json; charset=utf-8')
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': '*',
     'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+    'Cache-Control': 'no-store, no-cache, must-revalidate',
     'Content-Length': body.length
   });
   res.end(body);

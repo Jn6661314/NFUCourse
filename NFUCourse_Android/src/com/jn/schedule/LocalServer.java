@@ -54,7 +54,25 @@ public class LocalServer {
     }
 
     public int start() throws IOException {
-        serverSocket = new ServerSocket(0, 64, InetAddress.getByName("127.0.0.1"));
+        // 固定端口优先：WebView 的 localStorage 按 origin（含端口）隔离，
+        // 端口稳定后本地缓存可跨启动复用，避免每次进入都要重新登录。
+        InetAddress loopback = InetAddress.getByName("127.0.0.1");
+        IOException lastErr = null;
+        for (int p = 18080; p <= 18099; p++) {
+            try {
+                serverSocket = new ServerSocket(p, 64, loopback);
+                break;
+            } catch (IOException e) {
+                lastErr = e;
+            }
+        }
+        if (serverSocket == null) {
+            try {
+                serverSocket = new ServerSocket(0, 64, loopback);
+            } catch (IOException e) {
+                throw lastErr != null ? lastErr : e;
+            }
+        }
         pool = Executors.newFixedThreadPool(8);
         final int port = serverSocket.getLocalPort();
         Thread accept = new Thread(new Runnable() {

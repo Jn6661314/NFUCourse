@@ -37,9 +37,17 @@ public class UpdateManager {
     public String localVersion() {
         File f = new File(activity.getFilesDir(), "www_version.txt");
         try {
-            if (f.exists()) return new String(readBytes(new java.io.FileInputStream(f)), StandardCharsets.UTF_8).trim();
+            if (f.exists()) {
+                String v = new String(readBytes(new java.io.FileInputStream(f)), StandardCharsets.UTF_8).trim();
+                if (!v.isEmpty()) return v;
+            }
         } catch (Exception ignored) {}
-        return "1.0.0";
+        try {
+            android.content.pm.PackageInfo pi = activity.getPackageManager()
+                    .getPackageInfo(activity.getPackageName(), 0);
+            if (pi.versionName != null && !pi.versionName.isEmpty()) return pi.versionName;
+        } catch (Exception ignored) {}
+        return "1.0.2";
     }
 
     public void check() {
@@ -63,7 +71,7 @@ public class UpdateManager {
 
     private void showDialog(final JSONObject info) {
         try {
-            String remote = info.optString("version", "1.0.0");
+            String remote = info.optString("version", "1.0.2");
             String notes = info.optString("notes", "");
             final JSONObject hot = info.optJSONObject("hotUpdate");
             final JSONObject apk = info.optJSONObject("apk");

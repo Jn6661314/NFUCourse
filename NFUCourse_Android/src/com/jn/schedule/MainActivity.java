@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.content.SharedPreferences;
+import android.webkit.CookieManager;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -25,6 +27,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        try { CookieManager.getInstance().setAcceptCookie(true); } catch (Exception ignored) {}
         FrameLayout root = new FrameLayout(this);
         webView = new WebView(this);
         root.addView(webView, new FrameLayout.LayoutParams(
@@ -67,6 +70,17 @@ public class MainActivity extends Activity {
             @android.webkit.JavascriptInterface
             public String getVersion() {
                 return updateManager.localVersion();
+            }
+            /** 原生持久化登录态与课表缓存，彻底绕开 WebView origin/端口隔离 */
+            @android.webkit.JavascriptInterface
+            public String loadState() {
+                SharedPreferences sp = getSharedPreferences("jn_web_state", MODE_PRIVATE);
+                return sp.getString("state", "{}");
+            }
+            @android.webkit.JavascriptInterface
+            public void saveState(String json) {
+                if (json == null || json.length() > 2 * 1024 * 1024) return;
+                getSharedPreferences("jn_web_state", MODE_PRIVATE).edit().putString("state", json).apply();
             }
             @android.webkit.JavascriptInterface
             public boolean isReminderEnabled() {
@@ -147,6 +161,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        try { CookieManager.getInstance().flush(); } catch (Exception ignored) {}
         if (server != null) server.stop();
         if (webView != null) webView.destroy();
         super.onDestroy();

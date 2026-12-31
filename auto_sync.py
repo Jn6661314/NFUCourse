@@ -61,7 +61,7 @@ TEXT_SUFFIXES = {".js", ".json", ".html", ".htm", ".css", ".wxml", ".wxss", ".ja
 
 REPO_ID = "Jn6661314/NFUCourse"
 REPO_NUM = "1518951027"
-RELEASE_TAG = "v1.0.0"
+RELEASE_TAG = "v1.0.2"
 APK_PATH = ROOT / "NFUCourse_Android" / "JnSchedule.apk"
 WEB_APK = ROOT / "NFUCourse_Web" / "public" / "downloads" / "JnSchedule.apk"
 HOTUPDATE = ROOT / "NFUCourse_Web" / "public" / "downloads" / "hotupdate.zip"
@@ -269,7 +269,25 @@ def sync_github_via_api(token, message):
 def sync_release_apk(token, apk_bytes, sha):
     api = "https://api.github.com/repositories/" + REPO_NUM
     st, rel = gh_req(token, api + "/releases/tags/" + RELEASE_TAG)
-    if st != 200:
+    if st == 404:
+        body_new = ("## Jn Schedule " + RELEASE_TAG + "（南苑Course 本地化）\n\n"
+                    "**安装包：`JnSchedule.apk`**（Android 7.0+，纯本地运行，不依赖云服务）\n\n"
+                    "- 固定本地服务端口 + Java 原生持久化登录态，彻底修复每次启动都要重新登录\n"
+                    "- 上课提醒开关切页保持、真实教务登录/课表/成绩与自定义学期切换\n"
+                    "- 手动检查更新与免重装热更新，签名证书不变，覆盖安装不丢数据\n\n"
+                    "APK SHA-256：`" + sha + "`\n")
+        st, rel = gh_req(token, api + "/releases", "POST", {
+            "tag_name": RELEASE_TAG,
+            "name": "Jn Schedule " + RELEASE_TAG + " — 纯本地安卓版",
+            "body": body_new,
+            "draft": False,
+            "prerelease": False
+        })
+        if st != 201:
+            log("Release 创建失败：" + str(st) + " " + str(rel))
+            return False
+        log("Release 已创建：" + RELEASE_TAG)
+    elif st != 200:
         log("Release 查询失败：" + str(st) + " " + str(rel))
         return False
     body = rel.get("body", "") or ""

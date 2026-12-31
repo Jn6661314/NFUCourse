@@ -93,7 +93,23 @@ window.__MP_SEED_DEMO__ = async function () {
   var pill = document.createElement('div');
   pill.id = 'jn-download-pill';
   var qs = location.search.indexOf('sharecode=') >= 0 ? location.search : '';
-  pill.innerHTML = '<a href="/downloads/JnSchedule.apk' + qs + '" download="JnSchedule.apk">📱 下载安卓APP</a><button type="button" aria-label="关闭">×</button>';
+  var sep = qs.indexOf('?') >= 0 ? '&' : '?';
+  var link = pill.appendChild(document.createElement('a'));
+  link.setAttribute('download', 'JnSchedule.apk');
+  link.textContent = '📱 下载安卓APP';
+  function setVersion(v) {
+    var ver = String(v || '1.0.1').replace(/[^0-9A-Za-z._-]/g, '');
+    link.textContent = '📱 下载安卓APP v' + ver;
+    link.href = '/downloads/JnSchedule.apk' + sep + 'v=' + encodeURIComponent(ver)
+      + (qs ? (qs[0] === '?' ? '&' + qs.slice(1) : '&' + qs) : '');
+  }
+  setVersion('1.0.2');
+  try {
+    fetch('/api/app_update' + qs, { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.version) setVersion(j.version); })
+      .catch(function () {});
+  } catch (_) {}
   document.body.appendChild(pill);
   pill.querySelector('button').addEventListener('click', function (e) {
     e.stopPropagation();

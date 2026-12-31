@@ -106,10 +106,12 @@ def prepare_assets():
   var KEY_UPD = 'jn_update_row', KEY_REM = 'jn_reminder_row';
 
   // ---- 登录态跨启动持久化 ----
-  // 本地服务每次启动端口不同，WebView 的 localStorage 按 origin 隔离；
-  // Cookie 按 host 共享（不区分端口），因此把 username/password/schedule
-  // 分片镜像到 Cookie，并在 bundle.js 执行前恢复，使 app.js 启动校验通过并直达课表。
+  // 1) 1.0.2+ APK：Java 层固定 127.0.0.1 端口 + SharedPreferences 原生持久化（JnNative.loadState/saveState）
+  // 2) 旧版 APK 仅热更新资源时：回退到按 host 共享的 Cookie 分片，尽量保持兼容
+  var STATE_KEYS = ['username', 'password', 'schedule', 'scheduleCacheVersion',
+    'semesterStartDate', 'remoteConfig', 'userInfo'];
   var CK_U = 'jn_u', CK_P = 'jn_p', CK_N = 'jn_s_n', CK_S = 'jn_s_';
+  var hasNativeState = !!(window.JnNative && window.JnNative.loadState && window.JnNative.saveState);
   function getCookie(name) {
     try {
       var parts = document.cookie.split(';');
@@ -138,6 +140,17 @@ def prepare_assets():
     } catch (e) { return { u: '', p: '' }; }
   }
   var credSyncTimer = null;
+  function saveNativeState() {
+    if (!hasNativeState) return;
+    try {
+      var o = {};
+      STATE_KEYS.forEach(function (k) {
+        var v = wx.getStorageSync(k);
+        if (v !== '' && v !== null && v !== undefined) o[k] = v;
+      });
+      window.JnNative.saveState(JSON.stringify(o));
+    } catch (e) {}
+  }
   function saveStateToCookie() {
     var u = wx.getStorageSync('username') || '', p = wx.getStorageSync('password') || '';
     var s = wx.getStorageSync('schedule') || '';
@@ -157,15 +170,20 @@ def prepare_assets():
     setCookie(CK_N, String(pieces.length));
   }
   function scheduleCredSync() {
+    saveNativeState();
     if (credSyncTimer) clearTimeout(credSyncTimer);
     credSyncTimer = setTimeout(saveStateToCookie, 80);
   }
-  function restoreStateFromCookie() {
-    var u = getCookie(CK_U), p = getCookie(CK_P);
+  function restoreState() {
+    var st = {};
+    if (hasNativeState) {
+      try { st = JSON.parse(window.JnNative.loadState() || '{}') || {}; } catch (e) { st = {}; }
+    }
+    var u = st.username || getCookie(CK_U), p = st.password || getCookie(CK_P);
     if (!u || !p) return;
-    var n = parseInt(getCookie(CK_N) || '0', 10);
-    var s = '';
-    for (var i = 0; i < n && i < 40; i++) s += getCookie(CK_S + i);
+    var n = parseInt(getCookie(CK_N) || '0', 10), cs = '';
+    for (var i = 0; i < n && i < 40; i++) cs += getCookie(CK_S + i);
+    var s = st.schedule || cs;
     try {
       var lu = wx.getStorageSync('username') || '', lp = wx.getStorageSync('password') || '';
       var ls = wx.getStorageSync('schedule') || '';
@@ -178,9 +196,14 @@ def prepare_assets():
         wx.setStorageSync('password', p);
         if (s) wx.setStorageSync('schedule', s);
       }
+      STATE_KEYS.forEach(function (k) {
+        if (st[k] !== undefined && st[k] !== null && st[k] !== '') {
+          if (String(wx.getStorageSync(k) || '') !== String(st[k])) wx.setStorageSync(k, st[k]);
+        }
+      });
     } catch (e) {}
   }
-  restoreStateFromCookie();
+  restoreState();
 
   function syncReminders() {
     try {
@@ -210,8 +233,10 @@ def prepare_assets():
   wx.clearStorageSync = function () {
     var r = origClear.apply(wx, arguments);
     clearCredCookies();
+    if (hasNativeState) { try { window.JnNative.saveState('{}'); } catch (e) {} }
     return r;
   };
+  saveNativeState();
   setTimeout(syncReminders, 600);
   window.addEventListener('hashchange', function () { setTimeout(syncReminders, 200); });
 
@@ -287,7 +312,7 @@ def prepare_assets():
     refreshReminderRow();
     if (!list.querySelector('#' + KEY_UPD)) {
       var upd = makeRow(KEY_UPD, '⬆️', '检查更新（免重装）',
-        '<span style="font-size:11px;color:#b99aab">v' + (window.JnNative.getVersion ? window.JnNative.getVersion() : '1.0.0') + '</span>',
+        '<span style="font-size:11px;color:#b99aab">v' + (window.JnNative.getVersion ? window.JnNative.getVersion() : '1.0.2') + '</span>',
         function () { window.JnNative.checkUpdate(); });
       list.appendChild(upd);
     }
