@@ -304,7 +304,7 @@ def prepare_assets():
     if (oldRem) oldRem.remove();
     if (!list.querySelector('#' + KEY_UPD)) {
       var upd = makeRow(KEY_UPD, '⬆️', '检查更新（免重装）',
-        '<span id="jn_upd_ver" style="font-size:11px;color:#b99aab">v' + (window.JnNative.getVersion ? window.JnNative.getVersion() : '1.0.12') + '</span>',
+        '<span id="jn_upd_ver" style="font-size:11px;color:#b99aab">v' + (window.JnNative.getVersion ? window.JnNative.getVersion() : '1.0.13') + '</span>',
         function () {
           if (window.JnNative.checkUpdate) window.JnNative.checkUpdate();
           else alert('当前不是安卓原生 APP，无法检查更新');

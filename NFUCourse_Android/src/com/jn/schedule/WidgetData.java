@@ -275,8 +275,10 @@ final class WidgetData {
 
         List<Entry> today = sched.isEmpty()
                 ? Collections.<Entry>emptyList() : parseEntries(sched, start, nowMs, 0);
-        List<Entry> tomorrow = sched.isEmpty()
-                ? Collections.<Entry>emptyList() : parseEntries(sched, start, nowMs, 1);
+        // 仅「大尺寸（含明日）」展示明日课程；标准样式永远只看今天
+        List<Entry> tomorrow = (style == STYLE_WIDE && !sched.isEmpty())
+                ? parseEntries(sched, start, nowMs, 1)
+                : Collections.<Entry>emptyList();
 
         String dateText = new SimpleDateFormat("M月d日", Locale.CHINA).format(now.getTime())
                 + " " + WEEK_CN[now.get(Calendar.DAY_OF_WEEK)];
@@ -308,8 +310,8 @@ final class WidgetData {
             }
         }
 
-        // 明日课程填充下方空白：只要还有标题 + 至少一行空间就展示
-        if (used + 2 <= lines && !tomorrow.isEmpty()) {
+        // 仅大尺寸样式在下方展示明日课程，填充空白
+        if (style == STYLE_WIDE && used + 2 <= lines && !tomorrow.isEmpty()) {
             sb.append("\n🌙 明日课程");
             used++;
             int maxTomorrow = Math.min(tomorrow.size(), lines - used);
@@ -321,7 +323,7 @@ final class WidgetData {
         return trimTrailingNewline(sb.toString());
     }
 
-    /** 超迷你版：只显示下一节课的时间与地点（空间足够时附课程名），无版本号、无日期、无标题。 */
+    /** 超迷你版：时间 + 地点 + 课程名三要素齐全，无版本号、无日期、无标题。 */
     private static String renderMini(String sched, String start, long nowMs, int widthDp, int heightDp) {
         if (sched.isEmpty()) return "📅 课表";
         List<Entry> today = parseEntries(sched, start, nowMs, 0);
@@ -338,20 +340,16 @@ final class WidgetData {
 
         String time = next.startTime();
         String place = shortPlace(next.place);
-        int avail = Math.max(34, widthDp - 12);
-        StringBuilder sb = new StringBuilder();
-        if (isTomorrow) sb.append("明 ");
+        int avail = Math.max(36, widthDp - 8);
+        String title = fit(next.title, avail, 10);
+        if (title.isEmpty()) title = "课程";
+        String prefix = isTomorrow ? "明 " : "";
         if (widthDp < 78) {
-            // 1x1 小卡：时间一行、地点一行
-            sb.append(time).append("\n").append(fit(place, avail, 11));
-        } else if (widthDp < 125) {
-            sb.append(time).append(" ").append(fit(place, Math.max(20, avail - 34), 11));
-            if (heightDp >= 62) sb.append("\n").append(fit(next.title, avail, 11));
-        } else {
-            sb.append(time).append(" ").append(place);
-            if (heightDp >= 58) sb.append("\n").append(fit(next.title, avail, 11));
+            // 1x1 极小卡：时间 / 地点 / 课程名 分三行，保证三要素完整
+            return prefix + fit(time, avail, 10) + "\n" + fit(place, avail, 10) + "\n" + title;
         }
-        return trimTrailingNewline(sb.toString());
+        // 2x1 及以上：时间 + 地点 / 课程名
+        return prefix + fit(time + " " + place, avail, 10) + "\n" + title;
     }
 
     /** 选择当前时间之后尚未结束的第一门今日课程；若都已结束则取今日第一门。 */

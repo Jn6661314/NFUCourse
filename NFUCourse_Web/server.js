@@ -48,11 +48,11 @@ const ANNOUNCEMENTS = [
 ];
 
 const APP_UPDATE = {
-  version: '1.0.12',
-  versionCode: 13,
-  hotUpdateVersion: '1.0.12',
-  minApkVersionCode: 13,
-  notes: '桌面挂件提供「超迷你 / 标准 / 大尺寸（含明日）」三种尺寸样式并支持按实际窗口自适应排版；挂件不再显示版本号，大尺寸与富余空间下方自动补明日课程表。设置页「添加桌面挂件」可直接选择尺寸。本次新增原生挂件组件，1.0.11 及更早版本需下载完整安装包覆盖安装。'
+  version: '1.0.13',
+  versionCode: 14,
+  hotUpdateVersion: '1.0.13',
+  minApkVersionCode: 14,
+  notes: '标准挂件恢复只显示当天课程，明日课程仅在大尺寸（含明日）样式展示；超迷你挂件补齐课程名，时间、地点、课程名三要素齐全。挂件仍不显示版本号，三种尺寸样式均支持按实际窗口自适应排版。本次修改原生挂件渲染逻辑，1.0.12 及更早版本需下载完整安装包覆盖安装。'
 };
 
 function send(res, data, status = 200, type = 'application/json; charset=utf-8') {
@@ -117,7 +117,7 @@ function apiRoute(p, body, req) {
       notes: APP_UPDATE.notes,
       hotUpdateEligible: eligible,
       requiresFullApk: !eligible,
-      hotUpdateReason: eligible ? '' : '当前安装包原生版本过低（需 v1.0.12 及以上，含超迷你/标准/大尺寸三种桌面挂件组件），热更新无法生效，必须下载完整安装包',
+      hotUpdateReason: eligible ? '' : '当前安装包原生版本过低（需 v1.0.13 及以上，含标准挂件仅今日课程与超迷你课程名渲染修复），热更新无法生效，必须下载完整安装包',
       hotUpdate: {
         version: APP_UPDATE.hotUpdateVersion,
         minApkVersionCode: APP_UPDATE.minApkVersionCode,

@@ -153,7 +153,7 @@ public class MainActivity extends Activity {
                     @Override public void run() {
                         final String[] labels = {
                                 "超迷你（1x1/2x1，下一节课时间·地点）",
-                                "标准（自适应尺寸，今日 + 明日课程）",
+                                "标准（自适应尺寸，仅今日课程）",
                                 "大尺寸（今日 + 明日双区）"
                         };
                         final Class<?>[] classes = {

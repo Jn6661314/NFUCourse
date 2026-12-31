@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 桌面「今日课程 · 标准」挂件：标题不含版本号，按实际桌面尺寸自适应排版，
- * 高度富余时下方自动补「明日课程」；点击打开 Jn Schedule。
+ * 仅显示当天课程；明日课程由 WideCourseWidget（大尺寸）展示。点击打开 Jn Schedule。
  * 另有 MiniCourseWidget（超迷你）与 WideCourseWidget（大尺寸含明日）共用 WidgetData。
  */
 public class TodayCourseWidget extends AppWidgetProvider {
