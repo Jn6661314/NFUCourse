@@ -144,6 +144,30 @@ Page({
     if (e) patch.semesterStartDate = this.jnTermStartDate(e);
     this.setData(patch);
   },
+  // 自动学期自检：教务提前开放下学期时，缓存可能残留下学期课表，按日期纠偏
+  jnCheckAutoTerm: function() {
+    if (wx.getStorageSync("jnScheduleTerm")) return !1;
+    var n = wx.getStorageSync("username"),
+      a = wx.getStorageSync("password");
+    if (!n || !a || "demo" === n || "demo" === a) return !1;
+    var i = wx.getStorageSync("schedule");
+    if (!i) return !1;
+    var u;
+    try { u = "string" == typeof i ? JSON.parse(i) : i; } catch (e) { return !1; }
+    var l = u && u.meta;
+    if (!l || !l.xnm || !l.xqm) return !1;
+    var h = String(l.xqm);
+    if ("1" === h || "3" === h) h = "3";
+    else if ("2" === h || "12" === h) h = "12";
+    var d = this.jnTermFromDate(new Date);
+    if (String(l.xnm) === d.xnm && h === d.xqm) return !1;
+    var today = new Date().toISOString().slice(0, 10);
+    if (wx.getStorageSync("jnAutoTermChecked") === today) return !1;
+    wx.setStorageSync("jnAutoTermChecked", today);
+    console.log("自动学期纠偏:", l.xnm, l.xqm, "->", d.xnm, d.xqm);
+    this.jnFetchTerm(d, !0);
+    return !0
+  },
   jnSwitchTerm: function(e) {
     var t = Number(e.currentTarget.dataset.delta || 0),
       n = this.data.jnSelectedTerm || this.jnTermFromDate(new Date),
@@ -461,7 +485,10 @@ Page({
       return e().wrap((function(e) {
         for (;;) switch (e.prev = e.next) {
           case 0:
-            if (e.prev = 0, o.jnInitTerm(), o.refreshSemesterStartDate(), o.checkAndClearCache(), o.checkScheduleUpload(), n = wx.getStorageSync("schedule")) {
+            if (e.prev = 0, o.jnInitTerm(), o.refreshSemesterStartDate(), o.checkAndClearCache(), o.checkScheduleUpload(), o.jnCheckAutoTerm()) {
+              e.abrupt("return")
+            }
+            if (n = wx.getStorageSync("schedule")) {
               e.next = 9;
               break
             }

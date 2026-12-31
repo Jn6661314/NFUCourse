@@ -14940,6 +14940,33 @@
           if (e2) patch.semesterStartDate = this.jnTermStartDate(e2);
           this.setData(patch);
         },
+        // 自动学期自检：教务提前开放下学期时，缓存可能残留下学期课表，按日期纠偏
+        jnCheckAutoTerm: function() {
+          if (wx.getStorageSync("jnScheduleTerm")) return false;
+          var n2 = wx.getStorageSync("username"), a2 = wx.getStorageSync("password");
+          if (!n2 || !a2 || "demo" === n2 || "demo" === a2) return false;
+          var i2 = wx.getStorageSync("schedule");
+          if (!i2) return false;
+          var u2;
+          try {
+            u2 = "string" == typeof i2 ? JSON.parse(i2) : i2;
+          } catch (e2) {
+            return false;
+          }
+          var l2 = u2 && u2.meta;
+          if (!l2 || !l2.xnm || !l2.xqm) return false;
+          var h = String(l2.xqm);
+          if ("1" === h || "3" === h) h = "3";
+          else if ("2" === h || "12" === h) h = "12";
+          var d = this.jnTermFromDate(/* @__PURE__ */ new Date());
+          if (String(l2.xnm) === d.xnm && h === d.xqm) return false;
+          var today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+          if (wx.getStorageSync("jnAutoTermChecked") === today) return false;
+          wx.setStorageSync("jnAutoTermChecked", today);
+          console.log("\u81EA\u52A8\u5B66\u671F\u7EA0\u504F:", l2.xnm, l2.xqm, "->", d.xnm, d.xqm);
+          this.jnFetchTerm(d, true);
+          return true;
+        },
         jnSwitchTerm: function(e2) {
           var t2 = Number(e2.currentTarget.dataset.delta || 0), n2 = this.data.jnSelectedTerm || this.jnTermFromDate(/* @__PURE__ */ new Date()), a2 = this.jnTermShift(n2, t2), i2 = this.jnTermFromDate(/* @__PURE__ */ new Date());
           if (Math.abs(this.jnTermIndex(a2) - this.jnTermIndex(i2)) > 6) return void wx.showToast({
@@ -15220,7 +15247,10 @@
             return e().wrap((function(e2) {
               for (; ; ) switch (e2.prev = e2.next) {
                 case 0:
-                  if (e2.prev = 0, o2.jnInitTerm(), o2.refreshSemesterStartDate(), o2.checkAndClearCache(), o2.checkScheduleUpload(), n2 = wx.getStorageSync("schedule")) {
+                  if (e2.prev = 0, o2.jnInitTerm(), o2.refreshSemesterStartDate(), o2.checkAndClearCache(), o2.checkScheduleUpload(), o2.jnCheckAutoTerm()) {
+                    e2.abrupt("return");
+                  }
+                  if (n2 = wx.getStorageSync("schedule")) {
                     e2.next = 9;
                     break;
                   }

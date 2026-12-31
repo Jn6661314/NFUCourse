@@ -110,7 +110,7 @@ def prepare_assets():
   // 2) 旧版 APK 仅热更新资源时：回退到按 host 共享的 Cookie 分片，尽量保持兼容
   var STATE_KEYS = ['username', 'password', 'schedule', 'scheduleCacheVersion',
     'semesterStartDate', 'remoteConfig', 'userInfo', 'notifications',
-    'announcement', 'announcement_cache'];
+    'announcement', 'announcement_cache', 'jnFontScale'];
   var CK_U = 'jn_u', CK_P = 'jn_p', CK_N = 'jn_s_n', CK_S = 'jn_s_';
   var hasNativeState = !!(window.JnNative && window.JnNative.loadState && window.JnNative.saveState);
   function getCookie(name) {

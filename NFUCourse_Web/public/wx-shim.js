@@ -2,6 +2,16 @@
 (function () {
   const R = () => window.__mpRuntime || {};
   const MEM = new Map();
+  const FONT_KEY = 'jnFontScale';
+  const FONT_LEVELS = [0.9, 1, 1.15, 1.3];
+  const FONT_LABELS = ['小', '标准', '大', '特大'];
+  function applyFontScale() {
+    let v = 1;
+    try { v = Number(decode(readRaw(FONT_KEY))); } catch (_) {}
+    if (!FONT_LEVELS.includes(v)) v = 1;
+    document.documentElement.style.setProperty('--jn-font-scale', String(v));
+    return v;
+  }
 
   function storeKey(k) { return 'mp_' + String(k); }
   function readRaw(k) {
@@ -79,7 +89,7 @@
   const wx = {
     // 数据缓存
     getStorageSync(k) { return decode(readRaw(k)); },
-    setStorageSync(k, v) { writeRaw(k, encode(v)); },
+    setStorageSync(k, v) { writeRaw(k, encode(v)); if (k === FONT_KEY) applyFontScale(); },
     removeStorageSync(k) { try { localStorage.removeItem(storeKey(k)); } catch (_) { MEM.delete(storeKey(k)); } },
     getStorageInfoSync() {
       const keys = [];
@@ -208,5 +218,19 @@
     getPrivacySetting(o) { o && o.success && o.success({ needAuthorization: false }); }
   };
 
+  wx.FONT_LEVELS = FONT_LEVELS;
+  wx.FONT_LABELS = FONT_LABELS;
+  wx.getFontScale = applyFontScale;
+  wx.setFontScale = function (v) {
+    if (!FONT_LEVELS.includes(Number(v))) return applyFontScale();
+    wx.setStorageSync(FONT_KEY, Number(v));
+    return applyFontScale();
+  };
+  wx.cycleFontScale = function () {
+    const cur = applyFontScale();
+    const idx = FONT_LEVELS.indexOf(cur);
+    return wx.setFontScale(FONT_LEVELS[(idx + 1) % FONT_LEVELS.length]);
+  };
+  applyFontScale();
   window.wx = wx;
 })();

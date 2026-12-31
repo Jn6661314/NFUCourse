@@ -124,6 +124,23 @@
     const opt = sel[0].match(/<option[^>]*value=["\']([^"\']+)["\'][^>]*selected/i);
     return opt ? opt[1] : '';
   }
+  function parseOptions(html, name) {
+    const sel = html.match(new RegExp('<select[^>]*name=["\']' + name + '["\'][\\s\\S]*?</select>', 'i'));
+    if (!sel) return [];
+    const re = /<option[^>]*value=["\']([^"\']+)["\']/gi;
+    const out = [];
+    let m;
+    while ((m = re.exec(sel[0]))) out.push(m[1]);
+    return out;
+  }
+  // 教务提前开放下学期后默认选中会跳到下学期，需按日期锁定当前学期
+  function resolveTermOption(html, name, expected) {
+    const opts = parseOptions(html, name);
+    if (opts.includes(expected)) return expected;
+    if (expected === '3' && opts.includes('1')) return '1';
+    if (expected === '12' && opts.includes('2')) return '2';
+    return parseSelectedOption(html, name) || parseHidden(html, name) || expected;
+  }
   function currentTerm() {
     const now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1;
     if (m >= 9) return { xnm: String(y), xqm: '3' };
@@ -301,9 +318,9 @@
     }
     const term = currentTerm();
     const xnm = (reqXnm !== undefined && reqXnm !== null && String(reqXnm) !== '')
-      ? String(reqXnm) : (parseSelectedOption(idxHtml, 'xnm') || parseHidden(idxHtml, 'xnm') || term.xnm);
+      ? String(reqXnm) : resolveTermOption(idxHtml, 'xnm', term.xnm);
     const xqm = (reqXqm !== undefined && reqXqm !== null && String(reqXqm) !== '')
-      ? String(reqXqm) : (parseSelectedOption(idxHtml, 'xqm') || parseHidden(idxHtml, 'xqm') || term.xqm);
+      ? String(reqXqm) : resolveTermOption(idxHtml, 'xqm', term.xqm);
     const rq = await request(KB_QUERY, 'POST', cookie, {
       'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
       'X-Requested-With': 'XMLHttpRequest',

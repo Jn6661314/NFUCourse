@@ -142,6 +142,26 @@ public class JwxtClient {
         return opt.find() ? opt.group(1) : "";
     }
 
+    private static List<String> parseOptions(String html, String name) {
+        List<String> out = new ArrayList<>();
+        if (html == null) return out;
+        Matcher sel = Pattern.compile("<select[^>]*name=[\"']" + Pattern.quote(name) + "[\"'][\\s\\S]*?</select>", Pattern.CASE_INSENSITIVE).matcher(html);
+        if (!sel.find()) return out;
+        Matcher opt = Pattern.compile("<option[^>]*value=[\"']([^\"']+)[\"']", Pattern.CASE_INSENSITIVE).matcher(sel.group());
+        while (opt.find()) out.add(opt.group(1));
+        return out;
+    }
+
+    /** 自动学期：教务提前开放下学期后默认选中会跳到下学期，需按日期锁定当前学期。 */
+    private static String resolveTermOption(String html, String name, String expected) {
+        List<String> opts = parseOptions(html, name);
+        if (opts.contains(expected)) return expected;
+        if ("3".equals(expected) && opts.contains("1")) return "1";
+        if ("12".equals(expected) && opts.contains("2")) return "2";
+        String selected = firstNonEmpty2(parseSelectedOption(html, name), parseHidden(html, name), "");
+        return selected.isEmpty() ? expected : selected;
+    }
+
     private static String form(Map<String, String> params) throws IOException {
         StringBuilder sb = new StringBuilder();
         for (Map.Entry<String, String> e : params.entrySet()) {
@@ -335,9 +355,9 @@ public class JwxtClient {
         }
         String[] term = currentTerm().split(",");
         String xnm = (reqXnm != null && !reqXnm.isEmpty()) ? reqXnm
-                : firstNonEmpty2(parseSelectedOption(idxHtml, "xnm"), parseHidden(idxHtml, "xnm"), term[0]);
+                : resolveTermOption(idxHtml, "xnm", term[0]);
         String xqm = (reqXqm != null && !reqXqm.isEmpty()) ? reqXqm
-                : firstNonEmpty2(parseSelectedOption(idxHtml, "xqm"), parseHidden(idxHtml, "xqm"), term[1]);
+                : resolveTermOption(idxHtml, "xqm", term[1]);
         String body = form(map("xnm", xnm, "xqm", xqm, "kzlx", "ck", "xsdm", "", "kclbdm", "", "kclxdm", ""));
         Resp rq = request(KB_QUERY, "POST", cookie, map(
                 "Content-Type", "application/x-www-form-urlencoded; charset=UTF-8",

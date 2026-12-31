@@ -455,7 +455,12 @@
   function normalizeValues(css) {
     return String(css || '')
       .replace(/(\-?\d+(?:\.\d+)?)rpx/g, 'calc($1 * var(--rpx))')
-      .replace(/url\(\s*(['"]?)\/((?!assets\/|api\/)[^'")]+)\1\s*\)/g, "url($1/assets/$2$1)");
+      .replace(/url\(\s*(['"]?)\/((?!assets\/|api\/)[^'")]+)\1\s*\)/g, "url($1/assets/$2$1)")
+      .replace(/(font-size\s*:\s*)([^;}]+)/gi, (m, head, val) => {
+        const v = val.trim();
+        if (/^(0|inherit|initial|unset|var\()/i.test(v) || /var\(--jn-font-scale/i.test(v)) return m;
+        return head + 'calc(' + v + ' * var(--jn-font-scale, 1))';
+      });
   }
   function rewriteSelectors(selectorText, ownerAttr, pageToken) {
     return selectorText.split(',').map(part => {
@@ -552,6 +557,41 @@
     if (M.tabbar) parts.push(scopeCss(M.tabbar.wxss || '',
       '[data-mp-owner="custom-tab-bar/index"]', '#mp-tabbar'));
     ensureStyle().textContent = parts.join('\n');
+    setTimeout(ensureFontRow, 80);
+    setTimeout(ensureFontRow, 320);
+  }
+
+  // 设置页「字体大小」行：小 / 标准 / 大 / 特大，双端共用并即时生效
+  function ensureFontRow() {
+    const list = document.querySelector('.settings-list');
+    if (!list || list.querySelector('#jn_font_row')) return;
+    const row = document.createElement('div');
+    row.id = 'jn_font_row';
+    row.setAttribute('data-mp-owner', 'pages/setting/setting');
+    row.className = 'setting-item clickable';
+    row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #f5edf2;cursor:pointer';
+    row.innerHTML = '<span style="font-size:calc(18px * var(--jn-font-scale, 1))">🔤</span>'
+      + '<span class="text" style="flex:1;font-size:calc(15px * var(--jn-font-scale, 1))">字体大小</span>';
+    const badge = document.createElement('span');
+    badge.style.cssText = 'font-size:calc(11px * var(--jn-font-scale, 1));color:#b99aab';
+    row.appendChild(badge);
+    const arrow = document.createElement('span');
+    arrow.className = 'arrow';
+    arrow.textContent = '›';
+    row.appendChild(arrow);
+    const sync = () => {
+      const s = wx.getFontScale ? wx.getFontScale() : 1;
+      const levels = wx.FONT_LEVELS || [0.9, 1, 1.15, 1.3];
+      const labels = wx.FONT_LABELS || ['小', '标准', '大', '特大'];
+      const i = Math.max(0, levels.indexOf(s));
+      badge.textContent = labels[i] + ' ' + Math.round(s * 100) + '%';
+    };
+    row.addEventListener('click', () => {
+      if (wx.cycleFontScale) wx.cycleFontScale();
+      sync();
+    });
+    list.appendChild(row);
+    sync();
   }
 
   // ---------- 路由 ----------
