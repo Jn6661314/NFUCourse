@@ -293,17 +293,44 @@ def prepare_assets():
     if (oldRem) oldRem.remove();
     if (!list.querySelector('#' + KEY_UPD)) {
       var upd = makeRow(KEY_UPD, '⬆️', '检查更新（免重装）',
-        '<span style="font-size:11px;color:#b99aab">v' + (window.JnNative.getVersion ? window.JnNative.getVersion() : '1.0.9') + '</span>',
-        function () { window.JnNative.checkUpdate(); });
+        '<span id="jn_upd_ver" style="font-size:11px;color:#b99aab">v' + (window.JnNative.getVersion ? window.JnNative.getVersion() : '1.0.10') + '</span>',
+        function () {
+          if (window.JnNative.checkUpdate) window.JnNative.checkUpdate();
+          else alert('当前不是安卓原生 APP，无法检查更新');
+        });
       list.appendChild(upd);
     }
+    var updVer = list.querySelector('#jn_upd_ver');
+    if (updVer && window.JnNative.getVersion) updVer.textContent = 'v' + window.JnNative.getVersion();
     if (!list.querySelector('#jn_widget_row')) {
       var widget = makeRow('jn_widget_row', '📅', '添加桌面挂件（今日课程）',
-        '<span style="font-size:11px;color:#b99aab">时间·地点｜旧挂件白屏请先移除再添加</span>',
+        '<span id="jn_widget_status" style="font-size:11px;color:#b99aab">时间·地点</span>',
         function () {
           if (window.JnNative.requestAddWidget) window.JnNative.requestAddWidget();
+          else alert('当前不是安卓原生 APP，无法添加桌面挂件');
         });
       list.appendChild(widget);
+    }
+    if (!list.querySelector('#jn_diag_row')) {
+      var diag = makeRow('jn_diag_row', '🔍', '挂件状态诊断',
+        '<span style="font-size:11px;color:#b99aab">版本·课表同步</span>',
+        function () {
+          var d = {};
+          try { d = JSON.parse(window.JnNative.widgetDiagnostics() || '{}'); } catch (e) {}
+          alert('版本：' + (d.version || '未知') + '（versionCode ' + d.versionCode + '）\\n'
+            + '桌面挂件数：' + d.widgetCount + '\\n'
+            + '原生课表：' + (d.hasSchedule ? ('已同步 ' + d.scheduleLength + ' 字符') : '未同步') + '\\n'
+            + '开学日期：' + (d.startDate || '未设置') + '\\n\\n'
+            + '桌面挂件为纯本地显示，不发起网络请求；添加与刷新均在本机完成。');
+        });
+      list.appendChild(diag);
+    }
+    var wst = list.querySelector('#jn_widget_status');
+    if (wst && window.JnNative.widgetDiagnostics) {
+      try {
+        var wd = JSON.parse(window.JnNative.widgetDiagnostics() || '{}');
+        wst.textContent = 'v' + (wd.version || '?') + '｜已添加 ' + wd.widgetCount + ' 个';
+      } catch (e) {}
     }
   }
   setInterval(ensure, 400);

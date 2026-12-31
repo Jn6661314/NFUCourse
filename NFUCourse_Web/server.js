@@ -48,11 +48,11 @@ const ANNOUNCEMENTS = [
 ];
 
 const APP_UPDATE = {
-  version: '1.0.9',
-  versionCode: 10,
-  hotUpdateVersion: '1.0.9',
-  minApkVersionCode: 10,
-  notes: '彻底重构桌面「今日课程」挂件：仅用系统基础控件与内联色值、不引用自定义 drawable/color，补 previewLayout 并在标题标注 v1.0.9 便于确认版本；若桌面旧挂件仍加载中请移除后重新添加。本次涉及原生组件，1.0.8 及更早版本需下载完整安装包覆盖安装。'
+  version: '1.0.10',
+  versionCode: 11,
+  hotUpdateVersion: '1.0.10',
+  minApkVersionCode: 11,
+  notes: '针对 vivo OriginOS 等桌面提示「无法添加小部件 / 白屏加载圈」，将桌面「今日课程」挂件精简为单个 TextView 的极简布局（无嵌套、无自定义 drawable/color、无 previewLayout），并新增设置页「挂件状态诊断」与检查更新即时反馈。本次涉及原生组件，1.0.9 及更早版本需下载完整安装包覆盖安装。'
 };
 
 function send(res, data, status = 200, type = 'application/json; charset=utf-8') {
@@ -117,7 +117,7 @@ function apiRoute(p, body, req) {
       notes: APP_UPDATE.notes,
       hotUpdateEligible: eligible,
       requiresFullApk: !eligible,
-      hotUpdateReason: eligible ? '' : '当前安装包原生版本过低（需 v1.0.9 及以上，含桌面今日课程挂件兼容修复），热更新无法生效，必须下载完整安装包',
+      hotUpdateReason: eligible ? '' : '当前安装包原生版本过低（需 v1.0.10 及以上，含桌面挂件单 TextView 极简兼容修复），热更新无法生效，必须下载完整安装包',
       hotUpdate: {
         version: APP_UPDATE.hotUpdateVersion,
         minApkVersionCode: APP_UPDATE.minApkVersionCode,

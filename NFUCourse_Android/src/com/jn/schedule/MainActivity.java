@@ -17,6 +17,8 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
+import org.json.JSONObject;
+
 import java.io.File;
 
 /** 纯本地运行入口：WebView 只连接应用内 127.0.0.1 服务。 */
@@ -136,11 +138,43 @@ public class MainActivity extends Activity {
                             } catch (Exception ignored) {}
                         }
                         Toast.makeText(MainActivity.this, requested
-                                        ? "已发起添加「今日课程 v1.0.9」挂件，请在桌面确认；旧挂件请先移除"
+                                        ? "已发起添加「今日课程 v1.0.10」挂件，请在桌面确认；旧挂件请先移除"
                                         : "长按桌面空白处 → 小组件 → Jn Schedule → 今日课程添加；旧挂件请先移除",
                                 Toast.LENGTH_LONG).show();
                     }
                 });
+            }
+            /** 挂件状态诊断：版本、桌面挂件数、原生课表同步情况，供设置页自证 */
+            @android.webkit.JavascriptInterface
+            public String widgetDiagnostics() {
+                try {
+                    SharedPreferences sp = getSharedPreferences("jn_web_state", MODE_PRIVATE);
+                    JSONObject state = new JSONObject(sp.getString("state", "{}"));
+                    Object sched = state.opt("schedule");
+                    String s = sched instanceof String ? (String) sched : (sched == null ? "" : sched.toString());
+                    String start = state.optString("semesterStartDate", "");
+                    if (start.isEmpty()) {
+                        JSONObject cfg = state.optJSONObject("remoteConfig");
+                        if (cfg != null) start = cfg.optString("SEMESTER_START_DATE", "");
+                    }
+                    JSONObject d = new JSONObject();
+                    d.put("version", updateManager.localVersion());
+                    d.put("versionCode", localVersionCode());
+                    d.put("widgetCount", TodayCourseWidget.widgetCount(MainActivity.this));
+                    d.put("hasSchedule", !s.isEmpty() && !"{}".equals(s));
+                    d.put("scheduleLength", s.length());
+                    d.put("startDate", start);
+                    return d.toString();
+                } catch (Exception e) {
+                    return "{\"version\":\"unknown\",\"versionCode\":0,\"widgetCount\":-1,\"hasSchedule\":false,\"scheduleLength\":0,\"startDate\":\"\"}";
+                }
+            }
+            private int localVersionCode() {
+                try {
+                    return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+                } catch (Exception e) {
+                    return 0;
+                }
             }
         }, "JnNative");
 

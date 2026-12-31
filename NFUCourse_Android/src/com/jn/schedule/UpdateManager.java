@@ -54,7 +54,7 @@ public class UpdateManager {
                     .getPackageInfo(activity.getPackageName(), 0);
             if (pi.versionName != null && !pi.versionName.isEmpty()) return pi.versionName;
         } catch (Exception ignored) {}
-        return "1.0.9";
+        return "1.0.10";
     }
 
     private int localVersionCode() {
@@ -68,6 +68,7 @@ public class UpdateManager {
     }
 
     public void check() {
+        Toast.makeText(activity, "正在向服务器检查更新…", Toast.LENGTH_SHORT).show();
         final String url = UPDATE_URL + "&versionCode=" + localVersionCode();
         new Thread(new Runnable() {
             @Override public void run() {
@@ -124,7 +125,7 @@ public class UpdateManager {
 
     private void showDialog(final JSONObject info) {
         try {
-            String remote = info.optString("version", "1.0.9");
+            String remote = info.optString("version", "1.0.10");
             String notes = info.optString("notes", "");
             final JSONObject hot = info.optJSONObject("hotUpdate");
             final JSONObject apk = info.optJSONObject("apk");

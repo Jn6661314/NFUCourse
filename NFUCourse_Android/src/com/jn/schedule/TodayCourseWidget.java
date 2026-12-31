@@ -8,7 +8,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
-import android.view.View;
 import android.widget.RemoteViews;
 
 import org.json.JSONArray;
@@ -23,19 +22,18 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * 桌面「今日课程」挂件：仅展示当天课程的时间与地点，点击打开 Jn Schedule。
+ * 桌面「今日课程」挂件：仅展示当天课程的课程名、时间与地点，点击打开 Jn Schedule。
  * 课表与开学日期由 WebView 侧 JnNative.syncReminders / saveState 同步到原生共享存储，
  * 挂件不依赖网络、不解析教务接口，系统按 30 分钟与日期变更自动刷新。
  *
- * 兼容性要点：布局采用扁平预置行（所有行在 XML 中预置，不动态插入视图，
- * 也不在嵌套视图中使用 match_parent），避免部分桌面启动器加载失败而一直显示加载圈。
+ * 兼容性：整个布局只有一个 TextView，无嵌套 RemoteViews、无自定义 drawable/color、
+ * 无 ProgressBar/ListView；buildViews 仅调用 setTextViewText 与 setOnClickPendingIntent，
+ * 这是 Android AppWidget 最基础、各品牌桌面启动器都能可靠 inflate 的形式。
  */
 public class TodayCourseWidget extends AppWidgetProvider {
     public static final String ACTION_REFRESH = "com.jn.schedule.ACTION_REFRESH_TODAY_WIDGET";
-    private static final int[] ROW_IDS = {
-            R.id.item_0, R.id.item_1, R.id.item_2, R.id.item_3, R.id.item_4
-    };
-    private static final int MAX_ROWS = ROW_IDS.length;
+    private static final String VERSION_LABEL = "今日课程 · v1.0.10";
+    private static final int MAX_ROWS = 5;
 
     // 与 ReminderManager 中课表节次时间保持一致
     static final String[] START_TIME = {
@@ -99,6 +97,18 @@ public class TodayCourseWidget extends AppWidgetProvider {
     }
 
     @Override
+    public void onEnabled(Context context) {
+        super.onEnabled(context);
+        refreshAll(context);
+    }
+
+    @Override
+    public void onRestored(Context context, int[] oldWidgetIds, int[] newWidgetIds) {
+        super.onRestored(context, oldWidgetIds, newWidgetIds);
+        refreshAll(context);
+    }
+
+    @Override
     public void onReceive(Context context, Intent intent) {
         String action = intent == null ? "" : intent.getAction();
         if (AppWidgetManager.ACTION_APPWIDGET_UPDATE.equals(action)
@@ -132,8 +142,21 @@ public class TodayCourseWidget extends AppWidgetProvider {
             if (ids != null && ids.length > 0) {
                 RemoteViews views = buildViews(context, System.currentTimeMillis());
                 mgr.updateAppWidget(ids, views);
+                android.util.Log.i("TodayCourseWidget", "refreshAll ids=" + java.util.Arrays.toString(ids));
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            android.util.Log.w("TodayCourseWidget", "refreshAll: " + e.getMessage());
+        }
+    }
+
+    /** 返回当前已添加到桌面的挂件数量，供设置页诊断显示。 */
+    public static int widgetCount(Context context) {
+        try {
+            AppWidgetManager mgr = AppWidgetManager.getInstance(context);
+            int[] ids = mgr.getAppWidgetIds(new ComponentName(context, TodayCourseWidget.class));
+            return ids == null ? 0 : ids.length;
+        } catch (Exception e) {
+            return -1;
         }
     }
 
@@ -141,20 +164,15 @@ public class TodayCourseWidget extends AppWidgetProvider {
         RemoteViews views = new RemoteViews(c.getPackageName(), R.layout.widget_today);
         try {
             PendingIntent pi = openAppIntent(c);
-            views.setOnClickPendingIntent(R.id.widget_header, pi);
+            views.setOnClickPendingIntent(R.id.widget_text, pi);
 
             Calendar now = Calendar.getInstance();
             now.setTimeInMillis(nowMs);
             String dateText = new SimpleDateFormat("M月d日", Locale.CHINA).format(now.getTime())
                     + " " + WEEK_CN[now.get(Calendar.DAY_OF_WEEK)];
-            views.setTextViewText(R.id.widget_date, dateText);
-            views.setTextViewText(R.id.widget_title, "今日课程 · v1.0.9");
-            views.setViewVisibility(R.id.widget_empty, View.GONE);
-            views.setViewVisibility(R.id.widget_more, View.GONE);
-            for (int rowId : ROW_IDS) {
-                views.setViewVisibility(rowId, View.GONE);
-                views.setTextViewText(rowId, "");
-            }
+
+            StringBuilder sb = new StringBuilder();
+            sb.append(VERSION_LABEL).append("    ").append(dateText).append("\n");
 
             String sched = "";
             String start = "";
@@ -181,35 +199,29 @@ public class TodayCourseWidget extends AppWidgetProvider {
                 }
             }
 
-            List<Entry> entries = parseEntries(sched, start, nowMs);
             if (sched == null || sched.isEmpty()) {
-                views.setViewVisibility(R.id.widget_empty, View.VISIBLE);
-                views.setTextViewText(R.id.widget_empty, "尚未同步课表，打开 Jn Schedule 登录即可查看今日课程");
-                return views;
+                sb.append("\n尚未同步课表，打开 Jn Schedule 登录即可查看今日课程");
+            } else {
+                List<Entry> entries = parseEntries(sched, start, nowMs);
+                if (entries.isEmpty()) {
+                    sb.append("\n今天没有课，好好休息～");
+                } else {
+                    int shown = Math.min(entries.size(), MAX_ROWS);
+                    for (int i = 0; i < shown; i++) {
+                        Entry e = entries.get(i);
+                        if (i > 0) sb.append("\n");
+                        sb.append(e.title).append("\n").append(e.time).append("  ·  ").append(e.place);
+                    }
+                    if (entries.size() > MAX_ROWS) {
+                        sb.append("\n还有 ").append(entries.size() - MAX_ROWS).append(" 门课，点击查看完整课表");
+                    }
+                }
             }
-            if (entries.isEmpty()) {
-                views.setViewVisibility(R.id.widget_empty, View.VISIBLE);
-                views.setTextViewText(R.id.widget_empty, "今天没有课，好好休息～");
-                return views;
-            }
-
-            int shown = Math.min(entries.size(), MAX_ROWS);
-            for (int i = 0; i < shown; i++) {
-                Entry e = entries.get(i);
-                String line = e.title + "\n" + e.time + "  ·  " + e.place;
-                views.setTextViewText(ROW_IDS[i], line);
-                views.setViewVisibility(ROW_IDS[i], View.VISIBLE);
-                views.setOnClickPendingIntent(ROW_IDS[i], pi);
-            }
-            if (entries.size() > MAX_ROWS) {
-                views.setViewVisibility(R.id.widget_more, View.VISIBLE);
-                views.setTextViewText(R.id.widget_more, "还有 " + (entries.size() - MAX_ROWS) + " 门课，点击查看完整课表");
-            }
+            views.setTextViewText(R.id.widget_text, sb.toString());
         } catch (Exception e) {
             android.util.Log.w("TodayCourseWidget", "buildViews: " + e.getMessage());
             try {
-                views.setViewVisibility(R.id.widget_empty, View.VISIBLE);
-                views.setTextViewText(R.id.widget_empty, "打开 Jn Schedule 查看今日课程");
+                views.setTextViewText(R.id.widget_text, VERSION_LABEL + "\n打开 Jn Schedule 查看今日课程");
             } catch (Exception ignored) {
             }
         }
