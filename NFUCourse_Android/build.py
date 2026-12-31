@@ -238,6 +238,19 @@ def main():
         z.write(dex, "classes.dex")
 
     run([TOOLS["zipalign"], "-f", "-p", "4", base_apk, aligned])
+    # 固定 APK 内所有条目的时间戳，保证相同源码重建得到相同的 APK SHA-256
+    normalized = BUILD / "normalized.apk"
+    with zipfile.ZipFile(aligned, "r") as zin, zipfile.ZipFile(normalized, "w") as zout:
+        for info in zin.infolist():
+            data = zin.read(info)
+            ni = zipfile.ZipInfo(info.filename, date_time=(1980, 1, 1, 0, 0, 0))
+            ni.compress_type = info.compress_type
+            ni.external_attr = info.external_attr
+            ni.create_system = info.create_system
+            ni.flag_bits = info.flag_bits & ~0x0008
+            ni.extra = b""
+            zout.writestr(ni, data)
+    run([TOOLS["zipalign"], "-f", "-p", "4", normalized, aligned])
     if OUT_APK.exists(): OUT_APK.unlink()
     run([TOOLS["java"], "-cp", TOOLS["apksigner"], "com.android.apksigner.ApkSignerTool",
          "sign", "--ks", KEYSTORE, "--ks-key-alias", KEY_ALIAS,
