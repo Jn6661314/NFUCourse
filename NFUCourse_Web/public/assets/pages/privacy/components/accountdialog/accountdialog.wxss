@@ -1,0 +1,67 @@
+.jn-acc-mask {
+    align-items: center;
+    bottom: 0;
+    display: flex;
+    justify-content: center;
+    left: 0;
+    position: fixed;
+    right: 0;
+    top: 0;
+    z-index: 2000
+}
+.jn-acc-backdrop {
+    background: rgba(0,0,0,.5);
+    bottom: 0;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0
+}
+.jn-acc-card {
+    background: #fff;
+    border-radius: 24rpx;
+    box-shadow: 0 12rpx 40rpx rgba(0,0,0,.2);
+    padding: 36rpx 32rpx 28rpx;
+    position: relative;
+    width: 600rpx;
+    z-index: 1
+}
+.jn-acc-title {
+    color: #333;
+    font-size: 34rpx;
+    font-weight: 700;
+    margin-bottom: 28rpx;
+    text-align: center
+}
+.jn-acc-row {
+    align-items: center;
+    border-bottom: 1rpx solid #f0e6ec;
+    display: flex;
+    padding: 18rpx 0
+}
+.jn-acc-label {
+    color: #8c7a85;
+    font-size: 26rpx;
+    width: 90rpx
+}
+.jn-acc-value {
+    color: #333;
+    flex: 1;
+    font-size: 28rpx;
+    word-break: break-all
+}
+.jn-acc-copy {
+    color: #e06fa0;
+    font-size: 24rpx;
+    padding: 8rpx 12rpx
+}
+.jn-acc-btn {
+    background: linear-gradient(135deg,#ffc8dd,#ffafcc);
+    border-radius: 999rpx;
+    color: #6b3c54;
+    font-size: 28rpx;
+    font-weight: 600;
+    margin-top: 32rpx;
+    padding: 18rpx 0;
+    text-align: center
+}

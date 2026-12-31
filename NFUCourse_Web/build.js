@@ -178,13 +178,17 @@ function buildManifest() {
     };
   }
   for (const f of files) {
-    if (f.startsWith('components/') && f.endsWith('.json')) {
+    // 同时收集根目录组件与 pages/*/components/ 下的页面级组件，
+    // 否则 privacy.json 等相对路径引用的页面级组件不会被注册，弹窗/子组件无法渲染
+    if (f.endsWith('.json') && (f.startsWith('components/') || f.includes('/components/'))) {
       const key = f.replace(/\.json$/, '');
-      if (readJSON(f).component) {
+      const cfg = readJSON(f);
+      // 反编译产物中部分组件的 json 缺少 "component": true，用同名 wxml 兜底识别
+      if (cfg.component || fs.existsSync(path.join(SRC, key + '.wxml'))) {
         manifest.components[key] = {
           wxml: parseWxml(readText(key + '.wxml')),
           wxss: readText(key + '.wxss'),
-          json: readJSON(f)
+          json: cfg
         };
       }
     }

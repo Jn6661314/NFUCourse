@@ -1,5 +1,4 @@
 {
-  "usingComponents": {
-    "starttime": "starttime"
-  }
+  "component": true,
+  "usingComponents": {}
 }

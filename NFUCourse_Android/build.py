@@ -180,6 +180,10 @@ def prepare_assets():
     if (hasNativeState) {
       try { st = JSON.parse(window.JnNative.loadState() || '{}') || {}; } catch (e) { st = {}; }
     }
+    // 公告已读标记独立于登录凭据恢复，避免凭据异常时重复弹窗
+    if (st.announcement !== undefined && st.announcement !== null && st.announcement !== '') {
+      try { wx.setStorageSync('announcement', st.announcement); } catch (e) {}
+    }
     var u = st.username || getCookie(CK_U), p = st.password || getCookie(CK_P);
     if (!u || !p) return;
     var n = parseInt(getCookie(CK_N) || '0', 10), cs = '';
@@ -209,8 +213,9 @@ def prepare_assets():
   // 升级后不再重复弹窗；新用户（无登录凭据）保持首次打开弹一次。
   try {
     var cu = wx.getStorageSync('username') || '';
-    if (cu && cu !== 'demo' && !wx.getStorageSync('announcement')) {
-      wx.setStorageSync('announcement', 5);
+    if (cu && cu !== 'demo') {
+      var seen = Number(wx.getStorageSync('announcement')) || 0;
+      if (seen < 5) wx.setStorageSync('announcement', 5);
     }
   } catch (e) {}
 
@@ -287,7 +292,7 @@ def prepare_assets():
     if (oldRem) oldRem.remove();
     if (!list.querySelector('#' + KEY_UPD)) {
       var upd = makeRow(KEY_UPD, '⬆️', '检查更新（免重装）',
-        '<span style="font-size:11px;color:#b99aab">v' + (window.JnNative.getVersion ? window.JnNative.getVersion() : '1.0.3') + '</span>',
+        '<span style="font-size:11px;color:#b99aab">v' + (window.JnNative.getVersion ? window.JnNative.getVersion() : '1.0.4') + '</span>',
         function () { window.JnNative.checkUpdate(); });
       list.appendChild(upd);
     }

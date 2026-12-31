@@ -3,7 +3,7 @@ var e = require("../@babel/runtime/helpers/regeneratorRuntime"),
   n = require("../@babel/runtime/helpers/asyncToGenerator"),
   t = require("../@babel/runtime/helpers/typeof"),
   o = {
-    ANNOUNCEMENT_VERSION: 3,
+    ANNOUNCEMENT_VERSION: 5,
     SCHEDULE_CACHE_VERSION: 2,
     GRADE_CACHE_VERSION: 1,
     GRADE_DETAIL_CACHE_VERSION: 2,

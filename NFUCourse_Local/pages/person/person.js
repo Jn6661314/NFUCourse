@@ -16,25 +16,30 @@ Page({
     this.loadStaticData(), this.updateImageAndTime()
   },
   loadStaticData: function() {
-    var a = wx.getStorageSync("schedule");
-    if (a) try {
-      var e = JSON.parse(a).data,
-        c = wx.getStorageSync("pinyinName");
-      if (c) this.setData({
-        "ticket.name": c
-      });
-      else {
-        var s = (0, t.pinyin)((null == e ? void 0 : e.name) || "未知", {
+    try {
+      var a = wx.getStorageSync("schedule"),
+        e = a ? ("string" == typeof a ? JSON.parse(a) : a) : {},
+        d = e.data || {},
+        meta = e.meta || {},
+        u = wx.getStorageSync("username") || "",
+        sid = String(d.sid || d.xh || meta.sid || (u && "demo" !== u ? u : "") || ""),
+        name = String(d.name || d.xm || meta.name || wx.getStorageSync("studentName") || "").trim();
+      if (!name || "未知" === name || "undefined" === name) name = "";
+      var src = wx.getStorageSync("pinyinNameSource") || "",
+        py = name ? wx.getStorageSync("pinyinName") || "" : "";
+      if (name && (src !== name || !py || "Wei Zhi" === py)) {
+        py = (0, t.pinyin)(name, {
           toneType: "none"
         }).split(" ").map((function(t) {
           return t.charAt(0).toUpperCase() + t.slice(1)
         })).join(" ");
-        wx.setStorageSync("pinyinName", s), this.setData({
-          "ticket.name": s
-        })
+        wx.setStorageSync("pinyinName", py), wx.setStorageSync("pinyinNameSource", name)
+      } else if (!name) {
+        wx.removeStorageSync("pinyinName"), wx.removeStorageSync("pinyinNameSource"), py = ""
       }
       this.setData({
-        "ticket.sid": (null == e ? void 0 : e.sid) || "未知学号"
+        "ticket.name": py || "Student",
+        "ticket.sid": sid || "未知学号"
       }), console.log("📌 学生姓名:", this.data.ticket.name), console.log("📌 学号:", this.data.ticket.sid)
     } catch (t) {
       console.error("❌ 初始化数据出错:", t)

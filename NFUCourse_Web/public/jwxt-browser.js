@@ -319,12 +319,16 @@
     if (data.xnxqsfkz === 'true') return { code: 1005, msg: '当前学期课表尚未开放查询' };
     const courses = convertKbList(data.kbList || (data.data && data.data.kbList));
     if (!courses.length) return { code: 1005, msg: '当前学期课表为空或格式未识别' };
+    const stuName = (data.xsxx && (data.xsxx.XM || data.xsxx.xm)) || '';
+    const stuId = (data.xsxx && (data.xsxx.XH || data.xsxx.xh)) || username;
     return {
       code: 1000,
-      data: { courses },
+      data: { courses, name: stuName, sid: stuId },
       meta: {
         xnm: (data.xsxx && data.xsxx.XNM) || xnm,
         xqm: (data.xsxx && data.xsxx.XQM) || xqm,
+        name: stuName,
+        sid: stuId,
         count: courses.length,
         source: 'jwxt.nfu.edu.cn'
       }
@@ -384,6 +388,7 @@
   }
 
   function canHandle(path, body) {
+    if (window.__JN_DISABLE_FRONTEND_API__) return false;
     if (path === '/get_schedule/') return !!(body.username && body.password && body.username !== 'demo');
     if (path === '/get_grade/' || path === '/get_avg_gpa/') return !isDemo(body);
     return false;

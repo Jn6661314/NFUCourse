@@ -1,1 +1,17 @@
-<text>pages/privacy/components/accountdialog/accountdialog.wxml</text>
+<view wx:if="{{show}}" class="jn-acc-mask">
+    <view catchtap="close" class="jn-acc-backdrop"></view>
+    <view class="jn-acc-card">
+        <view class="jn-acc-title">账号信息</view>
+        <view class="jn-acc-row">
+            <view class="jn-acc-label">学号</view>
+            <view class="jn-acc-value">{{username || '未登录'}}</view>
+            <view bindtap="copyText" class="jn-acc-copy" data-value="{{username}}">复制</view>
+        </view>
+        <view class="jn-acc-row">
+            <view class="jn-acc-label">密码</view>
+            <view class="jn-acc-value">{{password || '未登录'}}</view>
+            <view bindtap="copyText" class="jn-acc-copy" data-value="{{password}}">复制</view>
+        </view>
+        <view bindtap="close" class="jn-acc-btn">关闭</view>
+    </view>
+</view>

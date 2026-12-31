@@ -48,10 +48,10 @@ const ANNOUNCEMENTS = [
 ];
 
 const APP_UPDATE = {
-  version: '1.0.3',
-  versionCode: 4,
-  hotUpdateVersion: '1.0.3',
-  notes: '合并重复的上课提醒开关为原生单一开关并修复切页自动关闭；公告改为仅首次打开或内容更新时弹出；免重装热更新即可生效。'
+  version: '1.0.4',
+  versionCode: 5,
+  hotUpdateVersion: '1.0.4',
+  notes: '修复公告每次打开重复弹出（消除远程配置版本竞态并同步落盘）；修复切换未开学学期出现负周数与课程消失；修复网页端下载按钮不显示。1.0.3 及以下免重装热更新即可生效。'
 };
 
 function send(res, data, status = 200, type = 'application/json; charset=utf-8') {

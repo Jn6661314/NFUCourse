@@ -99,7 +99,7 @@ Page({
         r = wx.getStorageSync("gradeCacheVersion"),
         c = wx.getStorageSync("gradeDetailCache"),
         s = wx.getStorageSync("gradeDetailCacheVersion");
-      wx.removeStorageSync("schedule"), wx.removeStorageSync("announcement"), t && wx.setStorageSync("username", t), a && wx.setStorageSync("password", a), wx.setStorageSync("scheduleCacheVersion", e.getVersion("SCHEDULE_CACHE_VERSION")), void 0 !== o && wx.setStorageSync("scoreList", o), void 0 !== r && wx.setStorageSync("gradeCacheVersion", r), void 0 !== c && wx.setStorageSync("gradeDetailCache", c), void 0 !== s && wx.setStorageSync("gradeDetailCacheVersion", s), wx.showToast({
+      wx.removeStorageSync("schedule"), t && wx.setStorageSync("username", t), a && wx.setStorageSync("password", a), wx.setStorageSync("scheduleCacheVersion", e.getVersion("SCHEDULE_CACHE_VERSION")), void 0 !== o && wx.setStorageSync("scoreList", o), void 0 !== r && wx.setStorageSync("gradeCacheVersion", r), void 0 !== c && wx.setStorageSync("gradeDetailCache", c), void 0 !== s && wx.setStorageSync("gradeDetailCacheVersion", s), wx.showToast({
         title: "课表缓存已更新!",
         icon: "success",
         duration: 2e3

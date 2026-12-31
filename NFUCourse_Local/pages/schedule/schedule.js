@@ -125,14 +125,24 @@ Page({
     t.setDate(t.getDate() - n);
     return t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2);
   },
+  jnCurrentWeek: function(e) {
+    // 切换到尚未开学的学期时 getCurrentWeek 会返回负数，钳制到 1，
+    // 避免「-6 周」以及 loadCourses(-6) 把所有课程过滤掉
+    var t = Number(s(e, new Date));
+    if (!isFinite(t) || t < 1) return 1;
+    return Math.min(t, this.data.maxWeek || 20);
+  },
   jnInitTerm: function() {
     var e = wx.getStorageSync("jnScheduleTerm") || null,
-      t = this.jnTermFromDate(new Date);
-    this.setData({
-      jnSelectedTerm: e,
-      jnTermCustom: !!e,
-      jnTermLabel: this.jnTermLabel(e || t)
-    });
+      t = this.jnTermFromDate(new Date),
+      patch = {
+        jnSelectedTerm: e,
+        jnTermCustom: !!e,
+        jnTermLabel: this.jnTermLabel(e || t)
+      };
+    // 重启后恢复自定义学期时同步对应的开学日期，否则周数与课表会错位
+    if (e) patch.semesterStartDate = this.jnTermStartDate(e);
+    this.setData(patch);
   },
   jnSwitchTerm: function(e) {
     var t = Number(e.currentTarget.dataset.delta || 0),
@@ -271,15 +281,17 @@ Page({
   },
   refreshSchedule: function() {
     var e = this.data.semesterStartDate,
-      t = new Date,
-      o = s(e, t);
-    console.log("刷新课表，基于开学日期:", e, "当前周:", o), this.switchToWeek(o)
+      raw = Number(s(e, new Date));
+    var o = this.jnCurrentWeek(e);
+    console.log("刷新课表，基于开学日期:", e, "当前周:", o, "原始周:", raw);
+    this.setData({ jnTermNotStarted: raw < 1 });
+    this.switchToWeek(o)
   },
   switchToWeek: function(e) {
     console.log("切换到周数:", e);
     var t = this.data.semesterStartDate,
       o = new Date,
-      n = s(t, o),
+      n = this.jnCurrentWeek(t),
       a = e === n,
       c = new Date(new Date(t).getTime() + 7 * (e - 1) * 24 * 60 * 60 * 1e3),
       u = r(c).map((function(e) {
@@ -467,7 +479,7 @@ Page({
             }
             return console.error("❌ 课表数据格式无效"), o.handleMissingSchedule(), e.abrupt("return");
           case 22:
-            r(new Date), l = o.data.semesterStartDate, h = new Date, d = s(l, h), g = c(u, d), console.log("解析后的课程安排:", g), o.setData({
+            r(new Date), l = o.data.semesterStartDate, d = o.jnCurrentWeek(l), g = c(u, d), console.log("解析后的课程安排:", g), o.setData({
               schedule: g,
               currentWeek: d
             }), 1005 !== i && 0 !== u.length || wx.showToast({
@@ -548,10 +560,10 @@ Page({
   onShow: function() {
     this.refreshSemesterStartDate();
     try {
-      var e = l.getVersion("ANNOUNCEMENT_VERSION"),
+      var e = Number(l.getVersion("ANNOUNCEMENT_VERSION")),
         t = wx.getStorageSync("announcement"),
-        seen = "string" == typeof t ? Number(t) : t;
-      Number(seen) !== Number(e) && this.setData({
+        seen = Number("string" == typeof t ? Number(t) : t);
+      e > 0 && !(seen >= e) && this.setData({
         showUpdateTipModal: !0
       })
     } catch (e) {
@@ -702,7 +714,10 @@ Page({
   },
   closeUpdateTipModal: function() {
     try {
-      wx.setStorageSync("announcement", l.getVersion("ANNOUNCEMENT_VERSION"))
+      var e = Number(l.getVersion("ANNOUNCEMENT_VERSION")) || 5,
+        t = wx.getStorageSync("announcement"),
+        seen = Number("string" == typeof t ? Number(t) : t) || 0;
+      wx.setStorageSync("announcement", Math.max(seen, e))
     } catch (e) {
       console.error("更新提示标记写入失败:", e)
     }
@@ -712,8 +727,10 @@ Page({
   },
   confirmUpdateTipModal: function() {
     try {
-      var e = l.getVersion("ANNOUNCEMENT_VERSION");
-      wx.setStorageSync("announcement", e)
+      var e = Number(l.getVersion("ANNOUNCEMENT_VERSION")) || 5,
+        t = wx.getStorageSync("announcement"),
+        seen = Number("string" == typeof t ? Number(t) : t) || 0;
+      wx.setStorageSync("announcement", Math.max(seen, e))
     } catch (e) {
       console.error("更新提示标记写入失败:", e)
     }

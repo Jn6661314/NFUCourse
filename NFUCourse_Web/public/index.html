@@ -63,16 +63,17 @@ window.__MP_SEED_DEMO__ = async function () {
   const params = new URLSearchParams(location.search);
   const demo = params.get('demo') === '1';
   // 统一公告版本与内容，清理旧版空公告缓存，避免空白弹窗
-  wx.removeStorageSync('remoteConfig');
-  wx.removeStorageSync('remoteConfigTimestamp');
+  // 注意：不再每次启动清 remoteConfig/remoteConfigTimestamp，
+  // 否则 ANNOUNCEMENT_VERSION 会瞬时回退到默认值，导致已读用户反复弹公告
   wx.removeStorageSync('scoreList');
   var cachedAnn = wx.getStorageSync('announcement_cache');
   if (!cachedAnn || cachedAnn.version !== 5 || JSON.stringify(cachedAnn.announcements) !== JSON.stringify(window.__MP_ANNOUNCEMENTS__)) {
     wx.setStorageSync('announcement_cache', { version: 5, announcements: window.__MP_ANNOUNCEMENTS__, cacheTime: Date.now() });
   }
   try {
-    if (wx.getStorageSync('username') && wx.getStorageSync('username') !== 'demo' && !wx.getStorageSync('announcement')) {
-      wx.setStorageSync('announcement', 5);
+    if (wx.getStorageSync('username') && wx.getStorageSync('username') !== 'demo') {
+      var seen = Number(wx.getStorageSync('announcement')) || 0;
+      if (seen < 5) wx.setStorageSync('announcement', 5);
     }
   } catch (_) {}
   try {
@@ -105,20 +106,24 @@ window.__MP_SEED_DEMO__ = async function () {
   link.setAttribute('download', 'JnSchedule.apk');
   link.textContent = '📱 下载安卓APP';
   function setVersion(v) {
-    var ver = String(v || '1.0.2').replace(/[^0-9A-Za-z._-]/g, '');
+    var ver = String(v || '1.0.4').replace(/[^0-9A-Za-z._-]/g, '');
     link.textContent = '📱 下载安卓APP v' + ver;
     link.href = '/downloads/JnSchedule.apk?v=' + encodeURIComponent(ver)
       + (qs ? '&' + qs.replace(/^\?/, '') : '');
   }
-  setVersion('1.0.3');
+  setVersion('1.0.4');
   try {
     fetch('/api/app_update' + qs, { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (j) { if (j && j.version) setVersion(j.version); })
       .catch(function () {});
   } catch (_) {}
+  var closeBtn = pill.appendChild(document.createElement('button'));
+  closeBtn.type = 'button';
+  closeBtn.setAttribute('aria-label', '关闭');
+  closeBtn.textContent = '×';
   document.body.appendChild(pill);
-  pill.querySelector('button').addEventListener('click', function (e) {
+  closeBtn.addEventListener('click', function (e) {
     e.stopPropagation();
     pill.classList.remove('show');
     try { localStorage.setItem(KEY, '1'); } catch (_) {}

@@ -80,7 +80,8 @@ public class MainActivity extends Activity {
             @android.webkit.JavascriptInterface
             public void saveState(String json) {
                 if (json == null || json.length() > 2 * 1024 * 1024) return;
-                getSharedPreferences("jn_web_state", MODE_PRIVATE).edit().putString("state", json).apply();
+                // 同步落盘：用户点完「收到啦」后立刻退出 APP 也不能丢失公告已读标记
+                getSharedPreferences("jn_web_state", MODE_PRIVATE).edit().putString("state", json).commit();
             }
             @android.webkit.JavascriptInterface
             public boolean isReminderEnabled() {

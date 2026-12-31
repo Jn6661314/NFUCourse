@@ -168,6 +168,9 @@
         return q;
       }
     };
+    // 微信小程序组件实例提供 this.properties；将其与 data 共享同一对象，
+    // 兼容直接读取 this.properties.xxx 的组件（如 starttime 的 attached）
+    if (isComponent) inst.properties = data;
     if (isComponent && def.methods) Object.assign(inst, def.methods);
     for (const k in def) {
       if (typeof def[k] === 'function' && inst[k] === undefined) inst[k] = def[k];

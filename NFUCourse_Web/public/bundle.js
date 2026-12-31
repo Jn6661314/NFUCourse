@@ -1887,7 +1887,7 @@
           wx.navigateBack();
         },
         onLoad: function() {
-          this.generateGlows(), this.showText();
+          this.generateGlows(), this.playText(0);
         },
         generateGlows: function() {
           for (var t = [], e = 0; e < 10; e++) t.push({
@@ -1900,19 +1900,26 @@
           });
         },
         showText: function() {
-          var t = this, e = 0;
-          !(function a() {
-            e >= t.data.fullTexts.length ? t.setData({
-              showContact: true
-            }) : (t.setData({
-              currentText: []
-            }), setTimeout((function() {
-              var s = t.data.fullTexts[e].split("");
-              t.setData({
-                currentText: s
-              }), e++, setTimeout(a, 4500);
-            }), 600));
-          })();
+          this.playText(0);
+        },
+        playText: function(e) {
+          var t = this;
+          t._textTimer && clearTimeout(t._textTimer), t._charTimer && clearTimeout(t._charTimer), t._textTimer = null, t._charTimer = null, t._textIdx = e;
+          e >= t.data.fullTexts.length ? t.setData({
+            currentText: [],
+            showContact: true,
+            index: e
+          }) : (t.setData({
+            currentText: [],
+            showContact: false,
+            index: e
+          }), t._charTimer = setTimeout((function() {
+            t.setData({
+              currentText: t.data.fullTexts[e].split("")
+            }), t._charTimer = null, t._textTimer = setTimeout((function() {
+              t.playText(e + 1);
+            }), 4500);
+          }), 600));
         },
         copyText: function(t) {
           var e = t.currentTarget.dataset.text;
@@ -1926,10 +1933,10 @@
           });
         },
         createRipple: function(t) {
-          var e = this, a = this.data.ripples;
+          var e = this, a = this.data.ripples, pt = t.touches && t.touches[0] ? t.touches[0] : t.changedTouches && t.changedTouches[0] ? t.changedTouches[0] : { clientX: 0, clientY: 0 };
           a.push({
-            x: t.touches[0].clientX,
-            y: t.touches[0].clientY
+            x: pt.clientX,
+            y: pt.clientY
           }), this.setData({
             ripples: a
           }), setTimeout((function() {
@@ -1937,6 +1944,8 @@
               ripples: a
             });
           }), 1e3);
+          var next = (e._textIdx || 0) + 1;
+          e.playText(next > e.data.fullTexts.length ? 0 : next);
         }
       });
     }
@@ -14495,24 +14504,23 @@
           this.loadStaticData(), this.updateImageAndTime();
         },
         loadStaticData: function() {
-          var a = wx.getStorageSync("schedule");
-          if (a) try {
-            var e = JSON.parse(a).data, c = wx.getStorageSync("pinyinName");
-            if (c) this.setData({
-              "ticket.name": c
-            });
-            else {
-              var s = (0, t.pinyin)((null == e ? void 0 : e.name) || "\u672A\u77E5", {
+          try {
+            var a = wx.getStorageSync("schedule"), e = a ? "string" == typeof a ? JSON.parse(a) : a : {}, d = e.data || {}, meta = e.meta || {}, u = wx.getStorageSync("username") || "", sid = String(d.sid || d.xh || meta.sid || (u && "demo" !== u ? u : "") || ""), name = String(d.name || d.xm || meta.name || wx.getStorageSync("studentName") || "").trim();
+            if (!name || "\u672A\u77E5" === name || "undefined" === name) name = "";
+            var src = wx.getStorageSync("pinyinNameSource") || "", py = name ? wx.getStorageSync("pinyinName") || "" : "";
+            if (name && (src !== name || !py || "Wei Zhi" === py)) {
+              py = (0, t.pinyin)(name, {
                 toneType: "none"
               }).split(" ").map((function(t2) {
                 return t2.charAt(0).toUpperCase() + t2.slice(1);
               })).join(" ");
-              wx.setStorageSync("pinyinName", s), this.setData({
-                "ticket.name": s
-              });
+              wx.setStorageSync("pinyinName", py), wx.setStorageSync("pinyinNameSource", name);
+            } else if (!name) {
+              wx.removeStorageSync("pinyinName"), wx.removeStorageSync("pinyinNameSource"), py = "";
             }
             this.setData({
-              "ticket.sid": (null == e ? void 0 : e.sid) || "\u672A\u77E5\u5B66\u53F7"
+              "ticket.name": py || "Student",
+              "ticket.sid": sid || "\u672A\u77E5\u5B66\u53F7"
             }), console.log("\u{1F4CC} \u5B66\u751F\u59D3\u540D:", this.data.ticket.name), console.log("\u{1F4CC} \u5B66\u53F7:", this.data.ticket.sid);
           } catch (t2) {
             console.error("\u274C \u521D\u59CB\u5316\u6570\u636E\u51FA\u9519:", t2);
@@ -14548,7 +14556,28 @@
     "NFUCourse_Local/pages/privacy/components/accountdialog/accountdialog.js"() {
       window.__MP_FILE__ = "pages/privacy/components/accountdialog/accountdialog.js";
       window.__MP_FILE__ = "pages/privacy/components/accountdialog/accountdialog.js";
-      Page({ data: {} });
+      Component({
+        properties: {
+          show: { type: Boolean, value: false },
+          username: { type: String, value: "" },
+          password: { type: String, value: "" }
+        },
+        methods: {
+          close: function() {
+            this.triggerEvent("close");
+          },
+          copyText: function(e) {
+            var value = e.currentTarget.dataset.value || "";
+            if (!value) return;
+            wx.setClipboardData && wx.setClipboardData({
+              data: value,
+              success: function() {
+                wx.showToast && wx.showToast({ title: "\u5DF2\u590D\u5236", icon: "none" });
+              }
+            });
+          }
+        }
+      });
     }
   });
 
@@ -14650,7 +14679,7 @@
         clearCourseCache: function() {
           try {
             var t2 = wx.getStorageSync("username"), a = wx.getStorageSync("password"), o = (wx.getStorageSync("scheduleCacheVersion"), wx.getStorageSync("scoreList")), r = wx.getStorageSync("gradeCacheVersion"), c = wx.getStorageSync("gradeDetailCache"), s = wx.getStorageSync("gradeDetailCacheVersion");
-            wx.removeStorageSync("schedule"), wx.removeStorageSync("announcement"), t2 && wx.setStorageSync("username", t2), a && wx.setStorageSync("password", a), wx.setStorageSync("scheduleCacheVersion", e.getVersion("SCHEDULE_CACHE_VERSION")), void 0 !== o && wx.setStorageSync("scoreList", o), void 0 !== r && wx.setStorageSync("gradeCacheVersion", r), void 0 !== c && wx.setStorageSync("gradeDetailCache", c), void 0 !== s && wx.setStorageSync("gradeDetailCacheVersion", s), wx.showToast({
+            wx.removeStorageSync("schedule"), t2 && wx.setStorageSync("username", t2), a && wx.setStorageSync("password", a), wx.setStorageSync("scheduleCacheVersion", e.getVersion("SCHEDULE_CACHE_VERSION")), void 0 !== o && wx.setStorageSync("scoreList", o), void 0 !== r && wx.setStorageSync("gradeCacheVersion", r), void 0 !== c && wx.setStorageSync("gradeDetailCache", c), void 0 !== s && wx.setStorageSync("gradeDetailCacheVersion", s), wx.showToast({
               title: "\u8BFE\u8868\u7F13\u5B58\u5DF2\u66F4\u65B0!",
               icon: "success",
               duration: 2e3
@@ -14897,13 +14926,19 @@
           t2.setDate(t2.getDate() - n2);
           return t2.getFullYear() + "-" + ("0" + (t2.getMonth() + 1)).slice(-2) + "-" + ("0" + t2.getDate()).slice(-2);
         },
+        jnCurrentWeek: function(e2) {
+          var t2 = Number(s(e2, /* @__PURE__ */ new Date()));
+          if (!isFinite(t2) || t2 < 1) return 1;
+          return Math.min(t2, this.data.maxWeek || 20);
+        },
         jnInitTerm: function() {
-          var e2 = wx.getStorageSync("jnScheduleTerm") || null, t2 = this.jnTermFromDate(/* @__PURE__ */ new Date());
-          this.setData({
+          var e2 = wx.getStorageSync("jnScheduleTerm") || null, t2 = this.jnTermFromDate(/* @__PURE__ */ new Date()), patch = {
             jnSelectedTerm: e2,
             jnTermCustom: !!e2,
             jnTermLabel: this.jnTermLabel(e2 || t2)
-          });
+          };
+          if (e2) patch.semesterStartDate = this.jnTermStartDate(e2);
+          this.setData(patch);
         },
         jnSwitchTerm: function(e2) {
           var t2 = Number(e2.currentTarget.dataset.delta || 0), n2 = this.data.jnSelectedTerm || this.jnTermFromDate(/* @__PURE__ */ new Date()), a2 = this.jnTermShift(n2, t2), i2 = this.jnTermFromDate(/* @__PURE__ */ new Date());
@@ -15025,12 +15060,15 @@
           });
         },
         refreshSchedule: function() {
-          var e2 = this.data.semesterStartDate, t2 = /* @__PURE__ */ new Date(), o2 = s(e2, t2);
-          console.log("\u5237\u65B0\u8BFE\u8868\uFF0C\u57FA\u4E8E\u5F00\u5B66\u65E5\u671F:", e2, "\u5F53\u524D\u5468:", o2), this.switchToWeek(o2);
+          var e2 = this.data.semesterStartDate, raw = Number(s(e2, /* @__PURE__ */ new Date()));
+          var o2 = this.jnCurrentWeek(e2);
+          console.log("\u5237\u65B0\u8BFE\u8868\uFF0C\u57FA\u4E8E\u5F00\u5B66\u65E5\u671F:", e2, "\u5F53\u524D\u5468:", o2, "\u539F\u59CB\u5468:", raw);
+          this.setData({ jnTermNotStarted: raw < 1 });
+          this.switchToWeek(o2);
         },
         switchToWeek: function(e2) {
           console.log("\u5207\u6362\u5230\u5468\u6570:", e2);
-          var t2 = this.data.semesterStartDate, o2 = /* @__PURE__ */ new Date(), n2 = s(t2, o2), a2 = e2 === n2, c2 = new Date(new Date(t2).getTime() + 7 * (e2 - 1) * 24 * 60 * 60 * 1e3), u2 = r(c2).map((function(e3) {
+          var t2 = this.data.semesterStartDate, o2 = /* @__PURE__ */ new Date(), n2 = this.jnCurrentWeek(t2), a2 = e2 === n2, c2 = new Date(new Date(t2).getTime() + 7 * (e2 - 1) * 24 * 60 * 60 * 1e3), u2 = r(c2).map((function(e3) {
             var t3 = e3.split("-"), n3 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][new Date(e3).getDay()];
             return {
               day: "".concat(t3[1], "-").concat(t3[2]),
@@ -15200,7 +15238,7 @@
                   }
                   return console.error("\u274C \u8BFE\u8868\u6570\u636E\u683C\u5F0F\u65E0\u6548"), o2.handleMissingSchedule(), e2.abrupt("return");
                 case 22:
-                  r(/* @__PURE__ */ new Date()), l2 = o2.data.semesterStartDate, h = /* @__PURE__ */ new Date(), d = s(l2, h), g = c(u2, d), console.log("\u89E3\u6790\u540E\u7684\u8BFE\u7A0B\u5B89\u6392:", g), o2.setData({
+                  r(/* @__PURE__ */ new Date()), l2 = o2.data.semesterStartDate, d = o2.jnCurrentWeek(l2), g = c(u2, d), console.log("\u89E3\u6790\u540E\u7684\u8BFE\u7A0B\u5B89\u6392:", g), o2.setData({
                     schedule: g,
                     currentWeek: d
                   }), 1005 !== i2 && 0 !== u2.length || wx.showToast({
@@ -15279,8 +15317,8 @@
         onShow: function() {
           this.refreshSemesterStartDate();
           try {
-            var e2 = l.getVersion("ANNOUNCEMENT_VERSION"), t2 = wx.getStorageSync("announcement"), seen = "string" == typeof t2 ? Number(t2) : t2;
-            Number(seen) !== Number(e2) && this.setData({
+            var e2 = Number(l.getVersion("ANNOUNCEMENT_VERSION")), t2 = wx.getStorageSync("announcement"), seen = Number("string" == typeof t2 ? Number(t2) : t2);
+            e2 > 0 && !(seen >= e2) && this.setData({
               showUpdateTipModal: true
             });
           } catch (e3) {
@@ -15423,9 +15461,10 @@
         },
         closeUpdateTipModal: function() {
           try {
-            wx.setStorageSync("announcement", l.getVersion("ANNOUNCEMENT_VERSION"));
-          } catch (e2) {
-            console.error("\u66F4\u65B0\u63D0\u793A\u6807\u8BB0\u5199\u5165\u5931\u8D25:", e2);
+            var e2 = Number(l.getVersion("ANNOUNCEMENT_VERSION")) || 5, t2 = wx.getStorageSync("announcement"), seen = Number("string" == typeof t2 ? Number(t2) : t2) || 0;
+            wx.setStorageSync("announcement", Math.max(seen, e2));
+          } catch (e3) {
+            console.error("\u66F4\u65B0\u63D0\u793A\u6807\u8BB0\u5199\u5165\u5931\u8D25:", e3);
           }
           this.setData({
             showUpdateTipModal: false
@@ -15433,8 +15472,8 @@
         },
         confirmUpdateTipModal: function() {
           try {
-            var e2 = l.getVersion("ANNOUNCEMENT_VERSION");
-            wx.setStorageSync("announcement", e2);
+            var e2 = Number(l.getVersion("ANNOUNCEMENT_VERSION")) || 5, t2 = wx.getStorageSync("announcement"), seen = Number("string" == typeof t2 ? Number(t2) : t2) || 0;
+            wx.setStorageSync("announcement", Math.max(seen, e2));
           } catch (e3) {
             console.error("\u66F4\u65B0\u63D0\u793A\u6807\u8BB0\u5199\u5165\u5931\u8D25:", e3);
           }

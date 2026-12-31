@@ -12,7 +12,7 @@ Page({
     wx.navigateBack()
   },
   onLoad: function() {
-    this.generateGlows(), this.showText()
+    this.generateGlows(), this.playText(0)
   },
   generateGlows: function() {
     for (var t = [], e = 0; e < 10; e++) t.push({
@@ -25,20 +25,26 @@ Page({
     })
   },
   showText: function() {
-    var t = this,
-      e = 0;
-    ! function a() {
-      e >= t.data.fullTexts.length ? t.setData({
-        showContact: !0
-      }) : (t.setData({
-        currentText: []
-      }), setTimeout((function() {
-        var s = t.data.fullTexts[e].split("");
-        t.setData({
-          currentText: s
-        }), e++, setTimeout(a, 4500)
-      }), 600))
-    }()
+    this.playText(0)
+  },
+  playText: function(e) {
+    var t = this;
+    t._textTimer && clearTimeout(t._textTimer), t._charTimer && clearTimeout(t._charTimer), t._textTimer = null, t._charTimer = null, t._textIdx = e;
+    e >= t.data.fullTexts.length ? t.setData({
+      currentText: [],
+      showContact: !0,
+      index: e
+    }) : (t.setData({
+      currentText: [],
+      showContact: !1,
+      index: e
+    }), t._charTimer = setTimeout((function() {
+      t.setData({
+        currentText: t.data.fullTexts[e].split("")
+      }), t._charTimer = null, t._textTimer = setTimeout((function() {
+        t.playText(e + 1)
+      }), 4500)
+    }), 600))
   },
   copyText: function(t) {
     var e = t.currentTarget.dataset.text;
@@ -53,16 +59,20 @@ Page({
   },
   createRipple: function(t) {
     var e = this,
-      a = this.data.ripples;
+      a = this.data.ripples,
+      pt = t.touches && t.touches[0] ? t.touches[0] : (t.changedTouches && t.changedTouches[0] ? t.changedTouches[0] : { clientX: 0, clientY: 0 });
     a.push({
-      x: t.touches[0].clientX,
-      y: t.touches[0].clientY
+      x: pt.clientX,
+      y: pt.clientY
     }), this.setData({
       ripples: a
     }), setTimeout((function() {
       a.shift(), e.setData({
         ripples: a
       })
-    }), 1e3)
+    }), 1e3);
+    // 点击画面立即进入下一句；播完后再次点击从头播放
+    var next = (e._textIdx || 0) + 1;
+    e.playText(next > e.data.fullTexts.length ? 0 : next)
   }
 });

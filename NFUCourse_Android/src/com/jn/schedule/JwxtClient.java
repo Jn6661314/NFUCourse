@@ -354,12 +354,18 @@ public class JwxtClient {
         JSONArray courses = convertKbList(rawList);
         if (courses.length() == 0) return new JSONObject().put("code", 1005).put("msg", "当前学期课表为空或格式未识别");
         JSONObject xsxx = data.optJSONObject("xsxx");
+        String stuName = xsxx != null ? firstNonEmpty2(xsxx.optString("XM"), xsxx.optString("xm"), "") : "";
+        String stuId = xsxx != null ? firstNonEmpty2(xsxx.optString("XH"), xsxx.optString("xh"), "") : "";
+        if (stuId.isEmpty()) stuId = username;
         JSONObject meta = new JSONObject()
                 .put("xnm", xsxx != null && xsxx.has("XNM") ? xsxx.optString("XNM") : xnm)
                 .put("xqm", xsxx != null && xsxx.has("XQM") ? xsxx.optString("XQM") : xqm)
+                .put("name", stuName)
+                .put("sid", stuId)
                 .put("count", courses.length())
                 .put("source", "jwxt.nfu.edu.cn");
-        JSONObject payload = new JSONObject().put("courses", courses);
+        JSONObject payload = new JSONObject().put("courses", courses)
+                .put("name", stuName).put("sid", stuId);
         return new JSONObject().put("code", 1000).put("data", payload).put("meta", meta);
     }
 

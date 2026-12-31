@@ -474,7 +474,18 @@ page {
 }
 
 .container-left .flex-column {
-    height: 115rpx
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    height: 115rpx;
+    justify-content: center;
+    overflow: hidden
+}
+.head-left .flex-column {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center
 }
 
 .container-right {
