@@ -344,7 +344,12 @@ def main():
         else:
             log("GIT_NO_COMMIT")
         token = gh_token()
-        sync_github_via_api(token, "auto sync: " + stamp)
+        synced = sync_github_via_api(token, "auto sync: " + stamp)
+        if synced:
+            # 回退同步后让本地 HEAD 对齐远端 API 提交，避免后续 git push 反复因分叉失败
+            subprocess.run(["git", "fetch", "origin", "main"], cwd=ROOT, capture_output=True)
+            if subprocess.run(["git", "rev-parse", "--verify", "origin/main"], cwd=ROOT, capture_output=True).returncode == 0:
+                subprocess.run(["git", "reset", "--soft", "origin/main"], cwd=ROOT, capture_output=True)
         sync_release_apk(token, apk_bytes, sha)
 
     save_state(fingerprint, {"files": fp_map, "apk_sha256": sha})
