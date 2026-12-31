@@ -30,6 +30,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        try { TodayCourseWidget.refreshAll(this); } catch (Exception ignored) {}
         try { CookieManager.getInstance().setAcceptCookie(true); } catch (Exception ignored) {}
         FrameLayout root = new FrameLayout(this);
         webView = new WebView(this);

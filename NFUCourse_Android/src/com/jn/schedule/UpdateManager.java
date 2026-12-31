@@ -54,7 +54,7 @@ public class UpdateManager {
                     .getPackageInfo(activity.getPackageName(), 0);
             if (pi.versionName != null && !pi.versionName.isEmpty()) return pi.versionName;
         } catch (Exception ignored) {}
-        return "1.0.7";
+        return "1.0.8";
     }
 
     private int localVersionCode() {
@@ -124,7 +124,7 @@ public class UpdateManager {
 
     private void showDialog(final JSONObject info) {
         try {
-            String remote = info.optString("version", "1.0.7");
+            String remote = info.optString("version", "1.0.8");
             String notes = info.optString("notes", "");
             final JSONObject hot = info.optJSONObject("hotUpdate");
             final JSONObject apk = info.optJSONObject("apk");
