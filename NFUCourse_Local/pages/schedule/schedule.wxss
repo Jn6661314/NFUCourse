@@ -493,8 +493,6 @@ page {
 }
 
 .con-item {
-    -webkit-animation: show 1.5s ease-in-out;
-    animation: show 1.5s ease-in-out;
     border: 1px solid #ccc;
     border-radius: 10rpx;
     color: #fff;

@@ -221,10 +221,10 @@ Page({
     }
   },
   touchStart: function(e) {
-    this.data.isAnimating || this.setData({
-      touchStartX: e.touches[0].clientX,
-      touchStartY: e.touches[0].clientY
-    })
+    if (this.data.isAnimating) return;
+    // 直接写入 data 而不 setData，避免触摸时全量重渲染导致课程卡片入场动画重播、左右抖动
+    this.data.touchStartX = e.touches[0].clientX;
+    this.data.touchStartY = e.touches[0].clientY;
   },
   touchEnd: function(e) {
     var t = this,
@@ -257,9 +257,7 @@ Page({
           }), 350)
         }), 150)
       }
-      this.setData({
-        touchEndX: o
-      })
+      this.data.touchEndX = o
     }
   },
   onSemesterStartDateConfirm: function(e) {

@@ -14985,10 +14985,9 @@
           }
         },
         touchStart: function(e2) {
-          this.data.isAnimating || this.setData({
-            touchStartX: e2.touches[0].clientX,
-            touchStartY: e2.touches[0].clientY
-          });
+          if (this.data.isAnimating) return;
+          this.data.touchStartX = e2.touches[0].clientX;
+          this.data.touchStartY = e2.touches[0].clientY;
         },
         touchEnd: function(e2) {
           var t2 = this, o2 = e2.changedTouches[0].clientX, n2 = this.data, a2 = n2.touchStartX, r2 = n2.currentWeek, s2 = n2.minSwipeDistance, i2 = n2.maxWeek, c2 = n2.minWeek;
@@ -15013,9 +15012,7 @@
                 }), 350);
               }), 150);
             }
-            this.setData({
-              touchEndX: o2
-            });
+            this.data.touchEndX = o2;
           }
         },
         onSemesterStartDateConfirm: function(e2) {
