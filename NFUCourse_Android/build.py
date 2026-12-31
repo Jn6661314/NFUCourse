@@ -1,0 +1,255 @@
+# -*- coding: utf-8 -*-
+"""纯本地 Jn Schedule Android APK 构建脚本：仅依赖 JDK + Android SDK，无需 Gradle/云服务。"""
+import os
+import shutil
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+AND = ROOT / "NFUCourse_Android"
+WEB_PUB = ROOT / "NFUCourse_Web" / "public"
+BUILD = AND / "build"
+ASSETS = AND / "assets" / "www"
+
+def _first_existing_dir(paths):
+    for p in paths:
+        if p and p.exists():
+            return p
+    return None
+
+def _pick_latest(base, prefix):
+    if not base or not base.exists():
+        return None
+    cands = [p for p in base.iterdir() if p.is_dir() and p.name.startswith(prefix)
+             and (p.name[len(prefix):][:1].isdigit())]
+    def key(p):
+        tail = p.name[len(prefix):]
+        nums = []
+        for part in tail.split("."):
+            if part.isdigit():
+                nums.append(int(part))
+            else:
+                break
+        return nums
+    return max(cands, key=key) if cands else None
+
+JDK = _first_existing_dir([
+    Path(os.environ["JAVA_HOME"]) / "bin" if os.environ.get("JAVA_HOME") else None,
+    Path(r"C:\Program Files\Microsoft\jdk-17.0.8.7-hotspot\bin"),
+    Path("/usr/lib/jvm/java-17-openjdk-amd64/bin"),
+])
+SDK = _first_existing_dir([
+    Path(os.environ["ANDROID_HOME"]) if os.environ.get("ANDROID_HOME") else None,
+    Path(os.environ["ANDROID_SDK_ROOT"]) if os.environ.get("ANDROID_SDK_ROOT") else None,
+    Path.home() / "AppData" / "Local" / "Android" / "Sdk",
+    Path.home() / "Android" / "Sdk",
+])
+BT = _pick_latest(SDK / "build-tools", "") if SDK else None
+PLATFORM = _pick_latest(SDK / "platforms", "android-") if SDK else None
+ANDROID_JAR = PLATFORM / "android.jar" if PLATFORM else None
+TARGET_SDK = int(PLATFORM.name.split("-")[-1]) if PLATFORM else 35
+
+KEYSTORE = Path(os.environ["JN_KEYSTORE"]) if os.environ.get("JN_KEYSTORE") else AND / "jn-local.jks"
+KEY_PASS = os.environ.get("JN_KEY_PASS", "jnschedule2026")
+KEY_ALIAS = os.environ.get("JN_KEY_ALIAS", "jnlocal")
+OUT_APK = AND / "JnSchedule.apk"
+
+EXE = ".exe" if os.name == "nt" else ""
+BIN = BT / "" if BT else Path(".")
+def _tool(name):
+    return (JDK / (name + EXE)) if JDK else Path(name + EXE)
+
+TOOLS = {
+    "java": _tool("java"),
+    "keytool": _tool("keytool"),
+    "javac": _tool("javac"),
+    "aapt2": BIN / ("aapt2" + EXE),
+    "aapt": BIN / ("aapt" + EXE),
+    "zipalign": BIN / ("zipalign" + EXE),
+    "d8": BIN / "lib" / "d8.jar",
+    "apksigner": BIN / "lib" / "apksigner.jar",
+}
+
+
+def run(cmd, **kw):
+    print("[run]", " ".join(str(c) for c in cmd[:6]))
+    r = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, encoding="utf-8", errors="replace", **kw)
+    if r.returncode != 0:
+        print(r.stdout)
+        print(r.stderr)
+        raise RuntimeError(f"failed ({r.returncode}): {cmd[0]}")
+    if r.stdout.strip():
+        print(r.stdout.strip()[-1500:])
+    return r
+
+
+def prepare_assets():
+    if ASSETS.exists():
+        shutil.rmtree(ASSETS)
+    shutil.copytree(WEB_PUB, ASSETS, ignore=shutil.ignore_patterns("downloads"))
+    stray = ASSETS / "jwxt-browser.js"
+    if stray.exists(): stray.unlink()
+    # 去掉云端统计脚本与云端下载引导，纯本地零外链依赖
+    idx = ASSETS / "index.html"
+    text = idx.read_text(encoding="utf-8")
+    text = "\n".join(line for line in text.splitlines()
+                     if "workbuddy-analytics" not in line and "cdn.jsdelivr.net" not in line
+                     and "jwxt-browser.js" not in line)
+    import re
+    text = re.sub(r"<script>\s*/\* 轻量、可关闭的安卓本地 APP 下载引导[\s\S]*?</script>", "", text)
+    # 注入安卓本地版「检查更新（免重装）」入口：设置页内嵌一行，不悬浮遮挡
+    android_entry = """<script>
+(function () {
+  if (!window.JnNative) return;
+  var KEY_UPD = 'jn_update_row', KEY_REM = 'jn_reminder_row';
+  function syncReminders() {
+    try {
+      var s = wx.getStorageSync('schedule');
+      var start = wx.getStorageSync('semesterStartDate');
+      if (!start) {
+        var cfg = wx.getStorageSync('remoteConfig') || {};
+        start = cfg.SEMESTER_START_DATE || '';
+      }
+      window.JnNative.syncReminders(s ? JSON.stringify(s) : '', start || '');
+    } catch (e) {}
+  }
+  var origSet = wx.setStorageSync;
+  wx.setStorageSync = function (k, v) {
+    var r = origSet.apply(wx, arguments);
+    if (k === 'schedule' || k === 'semesterStartDate' || k === 'remoteConfig') setTimeout(syncReminders, 120);
+    return r;
+  };
+  setTimeout(syncReminders, 600);
+  window.addEventListener('hashchange', function () { setTimeout(syncReminders, 200); });
+
+  function makeRow(id, icon, label, rightHtml, onClick) {
+    var row = document.createElement('div');
+    row.id = id;
+    row.className = 'setting-item clickable';
+    row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #f5edf2;cursor:pointer';
+    row.innerHTML = '<span style="font-size:18px">' + icon + '</span><span class="text" style="flex:1;font-size:15px">'
+      + label + '</span>' + rightHtml + '<span class="arrow">›</span>';
+    row.addEventListener('click', onClick);
+    return row;
+  }
+  function refreshReminderRow() {
+    var row = document.getElementById(KEY_REM);
+    if (!row) return;
+    var on = window.JnNative.isReminderEnabled();
+    var badge = row.querySelector('.jn-rem-state');
+    if (badge) badge.textContent = on ? '已开启' : '已关闭';
+  }
+  function ensure() {
+    var list = document.querySelector('.settings-list');
+    if (!list) return;
+    if (!list.querySelector('#' + KEY_REM)) {
+      var rem = makeRow(KEY_REM, '🔔', '上课提醒（通知）',
+        '<span class="jn-rem-state" style="font-size:11px;color:#b99aab"></span>',
+        function () {
+          var next = !window.JnNative.isReminderEnabled();
+          window.JnNative.setReminderEnabled(next);
+          setTimeout(refreshReminderRow, 400);
+        });
+      list.appendChild(rem);
+      refreshReminderRow();
+    }
+    if (!list.querySelector('#' + KEY_UPD)) {
+      var upd = makeRow(KEY_UPD, '⬆️', '检查更新（免重装）',
+        '<span style="font-size:11px;color:#b99aab">v' + (window.JnNative.getVersion ? window.JnNative.getVersion() : '1.0.0') + '</span>',
+        function () { window.JnNative.checkUpdate(); });
+      list.appendChild(upd);
+    }
+  }
+  setInterval(ensure, 400);
+  window.addEventListener('hashchange', function () { setTimeout(ensure, 120); });
+})();
+</script>
+</body>"""
+    text = text.replace("</body>", android_entry, 1)
+    idx.write_text(text, encoding="utf-8")
+    # 仅在本地源图标存在时重新生成；仓库内已内置 ic_launcher.png
+    logo_src = ROOT / "_work" / "logo2.png"
+    if logo_src.exists():
+        try:
+            from PIL import Image
+            src = Image.open(logo_src).convert("RGBA")
+            bg = Image.new("RGBA", (512, 512), (255, 255, 255, 255))
+            src.thumbnail((470, 470), Image.LANCZOS)
+            bg.paste(src, ((512 - src.width) // 2, (512 - src.height) // 2), src)
+            icon = AND / "res" / "mipmap-xxhdpi" / "ic_launcher.png"
+            bg.convert("RGB").resize((192, 192), Image.LANCZOS).save(icon)
+        except Exception as e:
+            print("[warn] icon:", e)
+    print("[assets] ready:", len(list(ASSETS.rglob("*"))), "entries")
+
+
+def ensure_keystore():
+    if KEYSTORE.exists():
+        return
+    run([TOOLS["keytool"], "-genkeypair", "-v", "-keystore", KEYSTORE,
+         "-alias", KEY_ALIAS, "-keyalg", "RSA", "-keysize", "2048", "-validity", "10000",
+         "-storepass", KEY_PASS, "-keypass", KEY_PASS,
+         "-dname", "CN=Jn Schedule, OU=Local, O=Jn, L=Zhongshan, ST=Guangdong, C=CN"])
+
+
+def main():
+    for k, p in TOOLS.items():
+        if not p.exists():
+            raise SystemExit(f"missing tool {k}: {p}")
+    if not ANDROID_JAR or not ANDROID_JAR.exists():
+        raise SystemExit("missing android.jar: set ANDROID_HOME to your Android SDK")
+
+    BUILD.mkdir(exist_ok=True)
+    prepare_assets()
+    ensure_keystore()
+
+    res_zip = BUILD / "res.zip"
+    base_apk = BUILD / "base.apk"
+    aligned = BUILD / "aligned.apk"
+    classes = BUILD / "classes"
+    dex_dir = BUILD / "dex"
+
+    for p in (res_zip, base_apk, aligned):
+        if p.exists(): p.unlink()
+    for d in (classes, dex_dir):
+        if d.exists(): shutil.rmtree(d)
+        d.mkdir(parents=True)
+
+    run([TOOLS["aapt2"], "compile", "--dir", AND / "res", "-o", res_zip])
+    run([TOOLS["aapt2"], "link", "-o", base_apk, "-I", ANDROID_JAR,
+         "--manifest", AND / "AndroidManifest.xml", "-R", res_zip,
+         "--auto-add-overlay", "-A", AND / "assets",
+         "--min-sdk-version", "24", "--target-sdk-version", str(TARGET_SDK)])
+
+    srcs = sorted((AND / "src" / "com" / "jn" / "schedule").glob("*.java"))
+    run([TOOLS["javac"], "-source", "8", "-target", "8", "-encoding", "UTF-8",
+         "-bootclasspath", ANDROID_JAR, "-d", classes] + srcs)
+
+    class_files = sorted(classes.rglob("*.class"))
+    run([TOOLS["java"], "-cp", TOOLS["d8"], "com.android.tools.r8.D8",
+         "--min-api", "24", "--lib", ANDROID_JAR, "--output", dex_dir] + class_files)
+
+    dex = dex_dir / "classes.dex"
+    if not dex.exists():
+        raise SystemExit("d8 did not produce classes.dex")
+    with zipfile.ZipFile(base_apk, "a", zipfile.ZIP_DEFLATED) as z:
+        z.write(dex, "classes.dex")
+
+    run([TOOLS["zipalign"], "-f", "-p", "4", base_apk, aligned])
+    if OUT_APK.exists(): OUT_APK.unlink()
+    run([TOOLS["java"], "-cp", TOOLS["apksigner"], "com.android.apksigner.ApkSignerTool",
+         "sign", "--ks", KEYSTORE, "--ks-key-alias", KEY_ALIAS,
+         "--ks-pass", "pass:" + KEY_PASS, "--key-pass", "pass:" + KEY_PASS,
+         "--v1-signing-enabled", "true", "--v2-signing-enabled", "true",
+         "--out", OUT_APK, aligned])
+
+    run([TOOLS["java"], "-cp", TOOLS["apksigner"], "com.android.apksigner.ApkSignerTool",
+         "verify", "--verbose", "--print-certs", OUT_APK])
+    run([TOOLS["aapt"], "dump", "badging", OUT_APK])
+    print("[done]", OUT_APK, OUT_APK.stat().st_size, "bytes")
+
+
+if __name__ == "__main__":
+    main()

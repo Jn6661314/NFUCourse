@@ -1,0 +1,33 @@
+.tab-bar {
+    background: #fff;
+    border-radius: 35rpx;
+    bottom: 20rpx;
+    box-shadow: 0 8rpx 20rpx rgba(0,0,0,.1);
+    height: 110rpx;
+    -webkit-justify-content: space-around;
+    justify-content: space-around;
+    left: 20rpx;
+    position: fixed;
+    right: 20rpx;
+    z-index: 1000
+}
+
+.tab-bar,.tab-item {
+    -webkit-align-items: center;
+    align-items: center;
+    display: -webkit-flex;
+    display: flex
+}
+
+.tab-item {
+    -webkit-flex: 1;
+    flex: 1;
+    -webkit-justify-content: center;
+    justify-content: center;
+    padding: 10rpx 0
+}
+
+.icon {
+    height: 50rpx;
+    width: 50rpx
+}

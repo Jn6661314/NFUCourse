@@ -1,0 +1,160 @@
+.vacation-overlay {
+    -webkit-align-items: center;
+    align-items: center;
+    background: linear-gradient(180deg,#fefaf7,#f1e4d9);
+    bottom: 0;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: center;
+    justify-content: center;
+    left: 0;
+    opacity: 0;
+    position: fixed;
+    right: 0;
+    top: 0;
+    transition: opacity .6s ease;
+    z-index: 10000
+}
+
+.vacation-overlay.show {
+    opacity: 1
+}
+
+.vacation-overlay.mode-pre-semester {
+    background: linear-gradient(180deg,#f3f8fb,#dce8f2)
+}
+
+.glass-card {
+    -webkit-animation: cardAppear 1.2s cubic-bezier(.22,1,.36,1);
+    animation: cardAppear 1.2s cubic-bezier(.22,1,.36,1);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background: hsla(0,0%,100%,.45);
+    border: 1px solid hsla(0,0%,100%,.7);
+    border-radius: 60rpx;
+    box-shadow: 0 30rpx 80rpx hsla(26,28%,75%,.3);
+    margin-top: -600rpx;
+    padding: 80rpx 40rpx;
+    text-align: center;
+    width: 80%
+}
+
+.mode-pre-semester .glass-card {
+    box-shadow: 0 30rpx 80rpx rgba(150,180,210,.3)
+}
+
+.deco-icon {
+    color: #d4a373;
+    display: inline-block;
+    font-size: 40rpx;
+    margin-bottom: 40rpx;
+    opacity: .8
+}
+
+.mode-pre-semester .deco-icon {
+    color: #6b9bb5
+}
+
+.message-content {
+    color: #5d524a;
+    display: block;
+    font-size: 38rpx;
+    font-weight: 300;
+    letter-spacing: 6rpx;
+    line-height: 1.8
+}
+
+.mode-pre-semester .message-content {
+    color: #3d5560
+}
+
+.card-footer {
+    -webkit-align-items: center;
+    align-items: center;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    margin-top: 60rpx
+}
+
+.divider {
+    background: rgba(93,82,74,.2);
+    height: 2rpx;
+    margin-bottom: 20rpx;
+    width: 60rpx
+}
+
+.mode-pre-semester .divider {
+    background: rgba(61,85,96,.2)
+}
+
+.footer-hint {
+    color: #a69a90;
+    font-size: 20rpx;
+    letter-spacing: 8rpx;
+    text-transform: uppercase
+}
+
+.mode-pre-semester .footer-hint {
+    color: #8ba0ad
+}
+
+.emoji-wrapper {
+    -webkit-animation: float 4s ease-in-out infinite;
+    animation: float 4s ease-in-out infinite;
+    font-size: 60rpx;
+    margin-top: 40rpx
+}
+
+@-webkit-keyframes cardAppear {
+    from {
+        opacity: 0;
+        -webkit-transform: translateY(40rpx) scale(.95);
+        transform: translateY(40rpx) scale(.95)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: translateY(0) scale(1);
+        transform: translateY(0) scale(1)
+    }
+}
+
+@keyframes cardAppear {
+    from {
+        opacity: 0;
+        -webkit-transform: translateY(40rpx) scale(.95);
+        transform: translateY(40rpx) scale(.95)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: translateY(0) scale(1);
+        transform: translateY(0) scale(1)
+    }
+}
+
+@-webkit-keyframes float {
+    0%,100% {
+        -webkit-transform: translateY(0);
+        transform: translateY(0)
+    }
+
+    50% {
+        -webkit-transform: translateY(-15rpx);
+        transform: translateY(-15rpx)
+    }
+}
+
+@keyframes float {
+    0%,100% {
+        -webkit-transform: translateY(0);
+        transform: translateY(0)
+    }
+
+    50% {
+        -webkit-transform: translateY(-15rpx);
+        transform: translateY(-15rpx)
+    }
+}

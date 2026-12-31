@@ -1,0 +1,234 @@
+.container {
+    -webkit-align-items: center;
+    align-items: center;
+    background: radial-gradient(circle at center,#f9e8d9,#f7d3c1,#f5c3aa);
+    display: -webkit-flex;
+    display: flex;
+    height: 100vh;
+    -webkit-justify-content: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    width: 100vw
+}
+
+.glow-layer {
+    height: 100%;
+    overflow: hidden;
+    position: absolute;
+    width: 100%
+}
+
+.glow {
+    -webkit-animation: floatingGlow 6s ease-in-out infinite alternate;
+    animation: floatingGlow 6s ease-in-out infinite alternate;
+    background: radial-gradient(circle,rgba(255,215,180,.6),rgba(255,175,123,0));
+    border-radius: 50%;
+    height: 200px;
+    opacity: .5;
+    position: absolute;
+    width: 200px
+}
+
+.dynamic-background {
+    -webkit-animation: gradientFlow 10s ease-in-out infinite alternate;
+    animation: gradientFlow 10s ease-in-out infinite alternate;
+    background: linear-gradient(120deg,#f9e8d9,#f7d3c1,#f5c3aa);
+    -webkit-filter: blur(40px);
+    filter: blur(40px);
+    height: 100%;
+    position: absolute;
+    width: 100%
+}
+
+.text-container {
+    position: absolute;
+    text-align: center;
+    width: 80%
+}
+
+.fade-text {
+    -webkit-animation: fadeInLetter 4s ease-in-out forwards;
+    animation: fadeInLetter 4s ease-in-out forwards;
+    color: #744c39;
+    display: inline-block;
+    font-size: 22px;
+    font-weight: 500;
+    opacity: 0;
+    text-align: center
+}
+
+.ripple {
+    -webkit-animation: rippleEffect 1s linear forwards;
+    animation: rippleEffect 1s linear forwards;
+    background: hsla(0,0%,100%,.5);
+    border-radius: 50%;
+    height: 20px;
+    opacity: .8;
+    position: absolute;
+    width: 20px
+}
+
+.contact-container {
+    bottom: 10%;
+    position: absolute;
+    text-align: center;
+    width: 80%
+}
+
+.contact-text {
+    -webkit-animation: fadeInContact 2s ease-in-out forwards;
+    animation: fadeInContact 2s ease-in-out forwards;
+    color: #573c2c;
+    cursor: pointer;
+    display: block;
+    font-size: 18px;
+    opacity: 0;
+    padding: 10px
+}
+
+.contact-text:hover {
+    text-decoration: underline
+}
+
+@-webkit-keyframes fadeInLetter {
+    0% {
+        opacity: 0;
+        -webkit-transform: translateY(10px);
+        transform: translateY(10px)
+    }
+
+    100% {
+        opacity: 1;
+        -webkit-transform: translateY(0);
+        transform: translateY(0)
+    }
+}
+
+@keyframes fadeInLetter {
+    0% {
+        opacity: 0;
+        -webkit-transform: translateY(10px);
+        transform: translateY(10px)
+    }
+
+    100% {
+        opacity: 1;
+        -webkit-transform: translateY(0);
+        transform: translateY(0)
+    }
+}
+
+@-webkit-keyframes fadeInContact {
+    0% {
+        opacity: 0
+    }
+
+    100% {
+        opacity: 1
+    }
+}
+
+@keyframes fadeInContact {
+    0% {
+        opacity: 0
+    }
+
+    100% {
+        opacity: 1
+    }
+}
+
+@-webkit-keyframes floatingGlow {
+    0% {
+        -webkit-transform: translateY(0) scale(1);
+        transform: translateY(0) scale(1)
+    }
+
+    100% {
+        -webkit-transform: translateY(-40px) scale(1.1);
+        transform: translateY(-40px) scale(1.1)
+    }
+}
+
+@keyframes floatingGlow {
+    0% {
+        -webkit-transform: translateY(0) scale(1);
+        transform: translateY(0) scale(1)
+    }
+
+    100% {
+        -webkit-transform: translateY(-40px) scale(1.1);
+        transform: translateY(-40px) scale(1.1)
+    }
+}
+
+@-webkit-keyframes rippleEffect {
+    0% {
+        opacity: .8;
+        -webkit-transform: scale(1);
+        transform: scale(1)
+    }
+
+    100% {
+        opacity: 0;
+        -webkit-transform: scale(5);
+        transform: scale(5)
+    }
+}
+
+@keyframes rippleEffect {
+    0% {
+        opacity: .8;
+        -webkit-transform: scale(1);
+        transform: scale(1)
+    }
+
+    100% {
+        opacity: 0;
+        -webkit-transform: scale(5);
+        transform: scale(5)
+    }
+}
+
+@-webkit-keyframes gradientFlow {
+    0% {
+        background-position: 0 50%
+    }
+
+    100% {
+        background-position: 100% 50%
+    }
+}
+
+@keyframes gradientFlow {
+    0% {
+        background-position: 0 50%
+    }
+
+    100% {
+        background-position: 100% 50%
+    }
+}
+
+.global-back {
+    -webkit-align-items: center;
+    align-items: center;
+    background: transparent;
+    border-radius: 50%;
+    display: -webkit-flex;
+    display: flex;
+    height: 64rpx;
+    -webkit-justify-content: center;
+    justify-content: center;
+    left: 20rpx;
+    position: fixed;
+    top: 100rpx;
+    width: 64rpx;
+    z-index: 9999
+}
+
+.back-icon {
+    height: 40rpx;
+    width: 40rpx
+}

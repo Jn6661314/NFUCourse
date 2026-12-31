@@ -1,0 +1,51 @@
+<view catchtap="onMaskTap" class="grade-detail-mask" hidden="{{!show}}">
+    <view catchtap="stopPropagation" class="grade-detail-dialog">
+        <view class="dialog-header">
+            <view class="header-content">
+                <text class="dialog-emoji">🌟</text>
+                <text class="dialog-title">课程成绩</text>
+            </view>
+            <view catchtap="onClose" class="close-btn">✕</view>
+        </view>
+        <view class="dialog-loading" hidden="{{!loading}}">
+            <view class="spinner">
+                <view class="dot dot1"></view>
+                <view class="dot dot2"></view>
+                <view class="dot dot3"></view>
+            </view>
+            <text class="loading-text">加载中...</text>
+        </view>
+        <view class="dialog-content" hidden="{{loading}}">
+            <view class="course-info">
+                <text class="course-name">{{detailData.course_name}}</text>
+                <text class="course-time">{{detailData.year}}学年 第{{detailData.termText}}学期</text>
+            </view>
+            <view class="score-cards">
+                <view class="score-card regular-card" hidden="{{detailData.score.regular===null||detailData.score.regular===undefined}}">
+                    <view class="card-icon">🌻</view>
+                    <view class="card-content">
+                        <text class="score-label">平时成绩</text>
+                        <text class="score-value">{{detailData.score.regular}}</text>
+                    </view>
+                </view>
+                <view class="score-card final-card" hidden="{{detailData.score.final===null||detailData.score.final===undefined}}">
+                    <view class="card-icon">💐</view>
+                    <view class="card-content">
+                        <text class="score-label">期末成绩</text>
+                        <text class="score-value">{{detailData.score.final}}</text>
+                    </view>
+                </view>
+                <view class="score-card total-card">
+                    <view class="card-icon">🏆</view>
+                    <view class="card-content">
+                        <text class="score-label">总评成绩</text>
+                        <text class="score-value highlight">{{detailData.score.total}}</text>
+                    </view>
+                </view>
+            </view>
+            <view class="dialog-footer">
+                <text class="footer-text">✨ 太棒啦 ✨</text>
+            </view>
+        </view>
+    </view>
+</view>

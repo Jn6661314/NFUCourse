@@ -1,0 +1,15 @@
+<view class="vacation-overlay show {{mode==='pre-semester'?'mode-pre-semester':''}}" wx:if="{{mode}}">
+    <view class="glass-card">
+        <view class="card-header">
+            <text class="deco-icon">{{mode==='pre-semester'?'✧':'✦'}}</text>
+        </view>
+        <view class="card-body">
+            <text class="message-content">{{currentMessage}}</text>
+        </view>
+        <view class="card-footer">
+            <view class="divider"></view>
+            <view class="footer-hint">{{mode==='pre-semester'?'NEW SEMESTER COMING':'VACATION MODE ON'}}</view>
+            <view class="emoji-wrapper">{{mode==='pre-semester'?'🎒':'☕️'}}</view>
+        </view>
+    </view>
+</view>

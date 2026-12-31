@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Jn Schedule</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+:root{--rpx:calc(100vw / 750)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#f2edf4;color:#333;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:750px;margin:0 auto;min-height:100vh;position:relative;background:#fff;box-shadow:0 0 30px rgba(0,0,0,.06)}
+#mp-view{min-height:100vh;padding-bottom:100px}
+#mp-tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:750px;z-index:999;background:#fff;border-top:1px solid #eee;box-shadow:0 -2px 10px rgba(0,0,0,.04)}
+#mp-tabbar .tab-bar{position:relative;left:auto;right:auto;bottom:auto;z-index:1;border-radius:35rpx;margin:10rpx 20rpx 20rpx}
+view,scroll-view,swiper,swiper-item{display:block}
+text{display:inline}
+image{display:inline-block;vertical-align:middle}
+button{font:inherit;color:inherit;background:transparent;border:0;padding:0;line-height:normal;cursor:pointer}
+button::after{border:0}
+input,textarea{font:inherit;outline:none;border:0;background:transparent;color:inherit}
+switch{display:inline-block}
+.mp-toast{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%) scale(.94);background:rgba(0,0,0,.78);color:#fff;padding:12px 22px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:9999;max-width:80vw;text-align:center}
+.mp-toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="mp-view"></div>
+  <div id="mp-tabbar"></div>
+  <div id="mp-toast" class="mp-toast"></div>
+</div>
+<script>
+(function () {
+  function setRpx() {
+    var app = document.getElementById('app');
+    document.documentElement.style.setProperty('--rpx', (app ? app.clientWidth : 390) / 750 + 'px');
+  }
+  setRpx();
+  window.addEventListener('resize', setRpx);
+})();
+</script>
+<script src="/manifest.js"></script>
+<script src="/wx-shim.js"></script>
+<script src="/jwxt-browser.js"></script>
+<script src="/runtime.js"></script>
+<script src="/bundle.js"></script>
+<script>
+window.__MP_ANNOUNCEMENTS__ = [
+  { id: 1, icon: '✨', title: 'Jn Schedule',
+    content: [{ type: 'text', text: 'Jn自营版本，公益免费，仅内部学习使用哦！' }] }
+];
+window.__MP_SEED_DEMO__ = async function () {
+  const r = await fetch('/api/get_schedule/').then(x => x.json());
+  wx.setStorageSync('schedule', JSON.stringify(r.schedule));
+  wx.setStorageSync('username', 'demo');
+  wx.setStorageSync('password', 'demo');
+  wx.setStorageSync('scheduleCacheVersion', 2);
+  wx.setStorageSync('scheduleUploaded', true);
+  wx.setStorageSync('announcement_cache', { version: 5, announcements: window.__MP_ANNOUNCEMENTS__, cacheTime: Date.now() });
+};
+(async function () {
+  const params = new URLSearchParams(location.search);
+  const demo = params.get('demo') === '1';
+  // 统一公告版本与内容，清理旧版空公告缓存，避免空白弹窗
+  wx.removeStorageSync('remoteConfig');
+  wx.removeStorageSync('remoteConfigTimestamp');
+  wx.removeStorageSync('scoreList');
+  wx.setStorageSync('announcement_cache', { version: 5, announcements: window.__MP_ANNOUNCEMENTS__, cacheTime: Date.now() });
+  try {
+    if (demo) {
+      await window.__MP_SEED_DEMO__();
+    } else if (wx.getStorageSync('username') === 'demo') {
+      // 上次点过演示模式：回到登录页，清掉演示凭据
+      ['username', 'password', 'schedule', 'scheduleCacheVersion', 'scheduleUploaded'].forEach(k => wx.removeStorageSync(k));
+    }
+  } catch (e) { console.warn('演示课表初始化失败', e); }
+  window.__MP_BOOT__ && window.__MP_BOOT__(demo ? 'pages/schedule/schedule' : 'pages/login/login');
+})();
+</script>
+<script>
+/* 轻量、可关闭的安卓本地 APP 下载引导：仅在登录/设置页出现，不遮挡课表与底部导航 */
+(function () {
+  if (window.JnNative) return;
+  var KEY = 'jn_download_pill_dismissed';
+  try { if (localStorage.getItem(KEY) === '1') return; } catch (_) {}
+  var style = document.createElement('style');
+  style.textContent = '#jn-download-pill{position:fixed;right:10px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:800;display:none;align-items:center;background:rgba(255,255,255,.94);border:1px solid #f0dbe8;border-radius:999px;box-shadow:0 2px 10px rgba(120,70,100,.12);font-size:12px;line-height:1;color:#8c5f79;overflow:hidden;max-width:750px}'
+    + '#jn-download-pill.show{display:flex}'
+    + '#jn-download-pill a{display:inline-block;padding:9px 6px 9px 12px;color:inherit;text-decoration:none;white-space:nowrap}'
+    + '#jn-download-pill button{border:0;background:transparent;color:#b99aab;font-size:15px;padding:7px 10px 7px 4px;cursor:pointer;line-height:1}';
+  document.head.appendChild(style);
+  var pill = document.createElement('div');
+  pill.id = 'jn-download-pill';
+  var qs = location.search.indexOf('sharecode=') >= 0 ? location.search : '';
+  pill.innerHTML = '<a href="/downloads/JnSchedule.apk' + qs + '" download="JnSchedule.apk">📱 下载安卓APP</a><button type="button" aria-label="关闭">×</button>';
+  document.body.appendChild(pill);
+  pill.querySelector('button').addEventListener('click', function (e) {
+    e.stopPropagation();
+    pill.classList.remove('show');
+    try { localStorage.setItem(KEY, '1'); } catch (_) {}
+  });
+  function sync() {
+    var h = location.hash || '';
+    var ok = h.indexOf('/pages/login/login') >= 0 || h.indexOf('/pages/setting/setting') >= 0 || h === '';
+    pill.classList.toggle('show', ok);
+  }
+  window.addEventListener('hashchange', sync);
+  sync();
+})();
+</script>
+</body>
+</html>

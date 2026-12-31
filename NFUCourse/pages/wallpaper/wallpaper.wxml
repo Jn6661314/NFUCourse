@@ -1,0 +1,88 @@
+<view bindtap="goBack" class="card">
+    <view class="node">
+        <view class="text-title">A GIFT FOR YOU</view>
+    </view>
+</view>
+<view class="schedule-container">
+    <view class="flex-row head">
+        <view bindtap="openWeekSelector" class="head-left flex-column j_c">
+            <image class="head-icon" src="https://nfu2006.asia/uploads/nest/avatars/sandwich.png"></image>
+            <text class="head-left-text one">🪄</text>
+            <text class="head-left-text two">Week</text>
+            <text class="head-curr-week">{{currentWeek}}</text>
+        </view>
+        <view class="head-right flex-row j_b">
+            <view class="flex-column j_c" wx:for="{{weekList}}" wx:key="week-{{item.day}}-{{item.week}}">
+                <text class="head-week {{item.isCurr&&'head-right-curr'}}">{{item.week}}</text>
+                <text class="{{item.isCurr&&'head-right-curr'}}">{{item.isCurr?'Today':item.day}}</text>
+            </view>
+        </view>
+    </view>
+    <view class="container flex-row mb20">
+        <view class="container-left">
+            <view class="flex-column j_c" wx:for="{{time.morning}}" wx:key="time-{{item.index}}-morning">
+                <text class="con-title">{{item.index}}</text>
+                <text>{{item.timeStart}}</text>
+                <text>{{item.timeEnd}}</text>
+            </view>
+        </view>
+        <view class="container-right flex col j_c" style="--len:{{time.morning.length}}">
+            <view catchtap="getDetail" class="con-item flex-column j_c" data-item="{{item}}" style="background:{{item.color}};--l:1;--s:{{item.start}};--left:{{item.day}};--step:{{item.step}};height:calc(var(--step) * 100rpx - 5rpx)" wx:for="{{schedule.morning}}" wx:key="schedule-{{item.sub}}-{{item.day}}">
+                <text class="con-item-subj line_ellipsis">{{item.sub}}</text>
+                <block wx:if="{{item.step>1}}">
+                    <text class="line_ellipsis">{{item.tec}}</text>
+                    <text class="line_ellipsis">{{item.add}}</text>
+                </block>
+            </view>
+            <image class="con-icon" src="https://nfu2006.asia/uploads/nest/avatars/icecream.png"></image>
+        </view>
+    </view>
+    <view class="container flex-row mb20">
+        <view class="container-left">
+            <view class="flex-column j_c" wx:if="{{show67Section||item.index>7}}" wx:for="{{time.afternoon}}" wx:key="time-{{item.index}}-afternoon">
+                <text class="con-title">{{item.index}}</text>
+                <text>{{item.timeStart}}</text>
+                <text>{{item.timeEnd}}</text>
+            </view>
+        </view>
+        <view class="container-right flex col j_c" style="--len:{{show67Section?time.afternoon.length:time.afternoon.length-2}}">
+            <view catchtap="getDetail" class="con-item flex-column j_c" data-item="{{item}}" style="background:{{item.color}};--l:{{show67Section?6:8}};--s:{{item.start}};--left:{{item.day}};--step:{{item.step}};height:calc(var(--step) * 100rpx - 5rpx)" wx:if="{{show67Section||item.start>7}}" wx:for="{{schedule.afternoon}}" wx:key="schedule-{{item.sub}}-{{item.day}}">
+                <text class="con-item-subj line_ellipsis">{{item.sub}}</text>
+                <block wx:if="{{item.step>1}}">
+                    <text class="line_ellipsis">{{item.tec}}</text>
+                    <text class="line_ellipsis">{{item.add}}</text>
+                </block>
+            </view>
+            <image class="con-icon" src="https://nfu2006.asia/uploads/nest/avatars/icecream.png"></image>
+        </view>
+    </view>
+    <view class="container flex-row mb20">
+        <view class="container-left">
+            <view class="flex-column j_c" wx:if="{{item.index<15||item.index===15&&show15Section}}" wx:for="{{time.evening}}" wx:key="time-{{item.index}}-evening">
+                <text class="con-title">{{item.index}}</text>
+                <text>{{item.timeStart}}</text>
+                <text>{{item.timeEnd}}</text>
+            </view>
+        </view>
+        <view class="container-right flex col j_c" style="--len:{{show15Section?time.evening.length:time.evening.length-1}}">
+            <view catchtap="getDetail" class="con-item flex-column j_c" data-item="{{item}}" style="background:{{item.color}};--l:12;--s:{{item.start}};--left:{{item.day}};--step:{{item.step}};height:calc(var(--step) * 100rpx - 5rpx)" wx:if="{{show15Section||item.start+item.step-1<15}}" wx:for="{{schedule.evening}}" wx:key="schedule-{{item.sub}}-{{item.day}}">
+                <text class="con-item-subj line_ellipsis">{{item.sub}}</text>
+                <block wx:if="{{item.step>1}}">
+                    <text class="line_ellipsis">{{item.tec}}</text>
+                    <text class="line_ellipsis">{{item.add}}</text>
+                </block>
+            </view>
+            <image class="con-icon" src="https://nfu2006.asia/uploads/nest/avatars/icecream.png"></image>
+        </view>
+    </view>
+</view>
+<view catchtap="close" class="mask" wx:if="{{isShow}}"></view>
+<view class="modal flex-column j_c {{isShowHide?'hide':''}}" style="background:{{current.color}};" wx:if="{{isShow}}">
+    <view style="font-size:38rpx;color:#ffffff;text-align:left;padding:7rpx;font-weight:bold;text-shadow:1px 1px 2px rgba(0, 0, 0, 0.301);">{{current.sub}} </view>
+    <view style="font-size:34rpx;color:#ffffff;text-align:left;padding:7rpx;font-weight:bold;text-shadow:1px 1px 2px rgba(0, 0, 0, 0.301);">{{current.add}} </view>
+    <view style="font-size:31rpx;color:#ffffff;text-align:left;padding:7rpx;font-weight:bold;text-shadow:1px 1px 2px rgba(0, 0, 0, 0.301);">{{current.tec}} </view>
+    <view style="font-size:34rpx;color:#ffffff;text-align:left;padding:7rpx;font-weight:bold;text-shadow:1px 1px 2px rgba(0, 0, 0, 0.301);">{{current.weekday}} · {{current.sessions}} </view>
+    <view style="font-size:33rpx;color:#ffffff;text-align:left;padding:7rpx;font-weight:bold;text-shadow:1px 1px 2px rgba(0, 0, 0, 0.301);">{{current.timeRange}} </view>
+    <view style="font-size:31rpx;color:#ffffff;text-align:left;padding:7rpx;font-weight:bold;text-shadow:1px 1px 2px rgba(0, 0, 0, 0.247);">{{current.credit}} </view>
+</view>
+<week bind:confirm="onWeekConfirm" isOpen="{{showWeekSelector}}"></week>

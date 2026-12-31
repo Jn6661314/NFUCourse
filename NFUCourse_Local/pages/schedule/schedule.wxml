@@ -1,0 +1,176 @@
+<view bindtap="navigateToWallpaper" class="card">
+    <view class="node">
+        <view class="text-title">I WISH YOU HAPPY EVERYDAY</view>
+    </view>
+</view>
+<view class="jn-sem-bar">
+    <view bindtap="jnSwitchTerm" class="jn-sem-btn" data-delta="-1">‹</view>
+    <view class="jn-sem-label">{{jnTermLabel}}</view>
+    <view bindtap="jnSwitchTerm" class="jn-sem-btn" data-delta="1">›</view>
+    <view bindtap="jnResetTerm" class="jn-sem-reset" wx:if="{{jnTermCustom}}">当前</view>
+</view>
+<view bindtouchend="touchEnd" bindtouchmove="touchMove" bindtouchstart="touchStart" class="schedule-container {{swipeDirection}}">
+    <view class="flex-row head">
+        <view bindtap="openWeekSelector" class="head-left flex-column j_c">
+            <image class="head-icon" src="http://127.0.0.1:8787/uploads/nest/avatars/sandwich.png"></image>
+            <text class="head-left-text one">🪄</text>
+            <text class="head-left-text two">Week</text>
+            <text class="head-curr-week">{{currentWeek}}</text>
+        </view>
+        <view class="head-right flex-row j_b">
+            <view class="flex-column j_c" wx:for="{{weekList}}" wx:key="week-{{item.day}}-{{item.week}}">
+                <text class="head-week {{item.isCurr&&'head-right-curr'}}">{{item.week}}</text>
+                <text class="{{item.isCurr&&'head-right-curr'}}">{{item.isCurr?'Today':item.day}}</text>
+            </view>
+        </view>
+    </view>
+    <view class="container flex-row mb20">
+        <view class="container-left">
+            <view class="flex-column j_c" wx:for="{{time.morning}}" wx:key="time-{{item.index}}-morning">
+                <text class="con-title">{{item.index}}</text>
+                <text>{{item.timeStart}}</text>
+                <text>{{item.timeEnd}}</text>
+            </view>
+        </view>
+        <view class="container-right flex col j_c" style="--len:{{time.morning.length}}">
+            <view class="vacation-overlay" wx:if="{{currentWeek<1||currentWeek>=maxWeek}}">
+                <vacation currentWeek="{{currentWeek}}"></vacation>
+            </view>
+            <view catchtap="getDetail" class="con-item flex-column j_c" data-item="{{item}}" style="background:{{item.color}};--l:1;--s:{{item.start}};--left:{{item.day}};--step:{{item.step}};height:calc(var(--step) * 115rpx - 6rpx)" wx:for="{{schedule.morning}}" wx:key="schedule-{{item.sub}}-{{item.day}}">
+                <block wx:if="{{item.isCrossPeriod}}">
+                    <text class="con-item-subj line_ellipsis" wx:if="{{item.isFirstPeriod}}">{{item.sub}}</text>
+                    <block wx:else>
+                        <block wx:if="{{item.shouldShowTeacher}}">
+                            <text class="con-item-teacher line_ellipsis">{{item.tec}}</text>
+                            <text class="con-item-room line_ellipsis">{{item.add}}</text>
+                        </block>
+                        <text class="con-item-room line_ellipsis" wx:else>{{item.add}}</text>
+                    </block>
+                </block>
+                <block wx:else>
+                    <text class="con-item-subj line_ellipsis">{{item.sub}}</text>
+                    <block wx:if="{{item.step>1}}">
+                        <text class="line_ellipsis">{{item.tec}}</text>
+                        <text class="line_ellipsis">{{item.add}}</text>
+                    </block>
+                </block>
+            </view>
+            <image class="con-icon" src="http://127.0.0.1:8787/uploads/nest/avatars/icecream.png"></image>
+        </view>
+    </view>
+    <view class="container flex-row mb20">
+        <view class="container-left heart-container">
+            <view class="heart-box">
+                <text class="heart-emoji">{{randomEmoji}}</text>
+            </view>
+        </view>
+        <view class="container-right right-gap">Afternoon relaxation<image class="con-icon" src="http://127.0.0.1:8787/uploads/nest/avatars/icecream.png"></image>
+        </view>
+    </view>
+    <view class="container flex-row mb20">
+        <view class="container-left">
+            <view class="flex-column j_c" wx:for="{{time.afternoon}}" wx:key="time-{{item.index}}-afternoon">
+                <text class="con-title">{{item.index}}</text>
+                <text>{{item.timeStart}}</text>
+                <text>{{item.timeEnd}}</text>
+            </view>
+        </view>
+        <view class="container-right flex col j_c" style="--len:{{time.afternoon.length}}">
+            <view class="vacation-overlay" wx:if="{{currentWeek<1||currentWeek>=maxWeek}}">
+                <vacation currentWeek="{{currentWeek}}"></vacation>
+            </view>
+            <view catchtap="getDetail" class="con-item flex-column j_c" data-item="{{item}}" style="background:{{item.color}};--l:6;--s:{{item.start}};--left:{{item.day}};--step:{{item.step}};height:calc(var(--step) * 115rpx - 6rpx)" wx:for="{{schedule.afternoon}}" wx:key="schedule-{{item.sub}}-{{item.day}}">
+                <block wx:if="{{item.isCrossPeriod}}">
+                    <text class="con-item-subj line_ellipsis" wx:if="{{item.isFirstPeriod}}">{{item.sub}}</text>
+                    <block wx:else>
+                        <block wx:if="{{item.shouldShowTeacher}}">
+                            <text class="con-item-teacher line_ellipsis">{{item.tec}}</text>
+                            <text class="con-item-room line_ellipsis">{{item.add}}</text>
+                        </block>
+                        <text class="con-item-room line_ellipsis" wx:else>{{item.add}}</text>
+                    </block>
+                </block>
+                <block wx:else>
+                    <text class="con-item-subj line_ellipsis">{{item.sub}}</text>
+                    <block wx:if="{{item.step>1}}">
+                        <text class="line_ellipsis">{{item.tec}}</text>
+                        <text class="line_ellipsis">{{item.add}}</text>
+                    </block>
+                </block>
+            </view>
+            <image class="con-icon" src="http://127.0.0.1:8787/uploads/nest/avatars/icecream.png"></image>
+        </view>
+    </view>
+    <view class="container flex-row mb20">
+        <view class="container-left heart-container">
+            <view class="heart-box">
+                <text class="heart-emoji">{{randomEmoji}}</text>
+            </view>
+        </view>
+        <view class="container-right right-gap">Evening relaxation<image class="con-icon" src="http://127.0.0.1:8787/uploads/nest/avatars/icecream.png"></image>
+        </view>
+    </view>
+    <view class="container flex-row mb20">
+        <view class="container-left">
+            <view class="flex-column j_c" wx:for="{{time.evening}}" wx:key="time-{{item.index}}-evening">
+                <text class="con-title">{{item.index}}</text>
+                <text>{{item.timeStart}}</text>
+                <text>{{item.timeEnd}}</text>
+            </view>
+        </view>
+        <view class="container-right flex col j_c" style="--len:{{time.evening.length}}">
+            <view class="vacation-overlay" wx:if="{{currentWeek<1||currentWeek>=maxWeek}}">
+                <vacation currentWeek="{{currentWeek}}"></vacation>
+            </view>
+            <view catchtap="getDetail" class="con-item flex-column j_c" data-item="{{item}}" style="background:{{item.color}};--l:12;--s:{{item.start}};--left:{{item.day}};--step:{{item.step}};height:calc(var(--step) * 115rpx - 6rpx)" wx:for="{{schedule.evening}}" wx:key="schedule-{{item.sub}}-{{item.day}}">
+                <block wx:if="{{item.isCrossPeriod}}">
+                    <text class="con-item-subj line_ellipsis" wx:if="{{item.isFirstPeriod}}">{{item.sub}}</text>
+                    <block wx:else>
+                        <block wx:if="{{item.shouldShowTeacher}}">
+                            <text class="con-item-teacher line_ellipsis">{{item.tec}}</text>
+                            <text class="con-item-room line_ellipsis">{{item.add}}</text>
+                        </block>
+                        <text class="con-item-room line_ellipsis" wx:else>{{item.add}}</text>
+                    </block>
+                </block>
+                <block wx:else>
+                    <text class="con-item-subj line_ellipsis">{{item.sub}}</text>
+                    <block wx:if="{{item.step>1}}">
+                        <text class="line_ellipsis">{{item.tec}}</text>
+                        <text class="line_ellipsis">{{item.add}}</text>
+                    </block>
+                </block>
+            </view>
+            <image class="con-icon" src="http://127.0.0.1:8787/uploads/nest/avatars/icecream.png"></image>
+        </view>
+    </view>
+</view>
+<view class="custom-week-toast {{showWeekToast?'show':''}}" wx:if="{{showWeekToast}}">
+    <view class="week-toast-inner">
+        <view class="custom-week-number">{{currentWeek}}</view>
+        <view class="custom-week-text">周</view>
+    </view>
+</view>
+<view bindtap="goToCurrentWeek" class="back-to-current-week {{showBackToCurrentWeek?'show':''}}" wx:if="{{showBackToCurrentWeek}}">
+    <image class="back-icon" mode="aspectFit" src="/images/rest.png"></image>
+</view>
+<view catchtap="close" class="mask" wx:if="{{isShow}}"></view>
+<view class="modal flex-column j_c" style="background:{{current.color}};" wx:if="{{isShow}}">
+    <view style="font-size:38rpx;color:#ffffff;text-align:left;padding:7rpx;font-weight:bold;text-shadow:1px 1px 2px rgba(0, 0, 0, 0.301);">{{current.sub}}</view>
+    <view style="font-size:34rpx;color:#ffffff;text-align:left;padding:7rpx;font-weight:bold;text-shadow:1px 1px 2px rgba(0, 0, 0, 0.301);">{{current.add}}</view>
+    <view style="font-size:31rpx;color:#ffffff;text-align:left;padding:7rpx;font-weight:bold;text-shadow:1px 1px 2px rgba(0, 0, 0, 0.301);">‍ {{current.tec}}</view>
+    <view style="font-size:34rpx;color:#ffffff;text-align:left;padding:7rpx;font-weight:bold;text-shadow:1px 1px 2px rgba(0, 0, 0, 0.301);">{{current.weekday}} · {{current.sessions}}</view>
+    <view style="font-size:34rpx;color:#ffffff;text-align:left;padding:7rpx;font-weight:bold;text-shadow:1px 1px 2px rgba(0, 0, 0, 0.301);">{{current.timeRange}}</view>
+    <view style="font-size:31rpx;color:#ffffff;text-align:left;padding:7rpx;font-weight:bold;text-shadow:1px 1px 2px rgba(0, 0, 0, 0.247);">{{current.credit}}</view>
+    <view class="course-actions">
+        <view catchtap="navigateToClassmates" class="action-icon classmates-icon" hoverClass="action-hover">
+            <text>📮</text>
+        </view>
+        <view catchtap="toggleCourseNote" class="action-icon note-icon" hoverClass="action-hover">
+            <text wx:if="{{current.hasNote}}">📝</text>
+            <text wx:else>✏️</text>
+        </view>
+    </view>
+</view>
+<week bind:confirm="onWeekConfirm" isOpen="{{showWeekSelector}}"></week>
+<announcement bind:close="closeUpdateTipModal" bind:confirm="confirmUpdateTipModal" show="{{showUpdateTipModal}}"></announcement>

@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "week": "../../components/week/week",
+    "announcement": "../../components/announcement/announcement",
+    "vacation": "../../components/vacation/vacation"
+  }
+}

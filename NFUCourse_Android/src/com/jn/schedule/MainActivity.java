@@ -1,0 +1,135 @@
+package com.jn.schedule;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.Toast;
+
+import java.io.File;
+
+/** 纯本地运行入口：WebView 只连接应用内 127.0.0.1 服务。 */
+public class MainActivity extends Activity {
+    private WebView webView;
+    private LocalServer server;
+    private UpdateManager updateManager;
+    private String origin;
+    private long lastBack = 0;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        FrameLayout root = new FrameLayout(this);
+        webView = new WebView(this);
+        root.addView(webView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+
+        WebSettings s = webView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        s.setUserAgentString(s.getUserAgentString() + " JnScheduleLocal/1.0");
+
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                String url = request.getUrl().toString();
+                if (origin != null && url.startsWith(origin)) return false;
+                if (url.startsWith("http://") || url.startsWith("https://")) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+                    catch (Exception ignored) {}
+                    return true;
+                }
+                return true;
+            }
+        });
+
+        updateManager = new UpdateManager(this, webView);
+        final File filesDir = getFilesDir();
+        webView.addJavascriptInterface(new Object() {
+            @android.webkit.JavascriptInterface
+            public void checkUpdate() {
+                runOnUiThread(new Runnable() {
+                    @Override public void run() { updateManager.check(); }
+                });
+            }
+            @android.webkit.JavascriptInterface
+            public String getVersion() {
+                return updateManager.localVersion();
+            }
+            @android.webkit.JavascriptInterface
+            public boolean isReminderEnabled() {
+                return ReminderManager.isEnabled(MainActivity.this);
+            }
+            @android.webkit.JavascriptInterface
+            public void setReminderEnabled(final boolean enabled) {
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (enabled && Build.VERSION.SDK_INT >= 33 &&
+                                checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                                        != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 901);
+                        } else {
+                            ReminderManager.setEnabled(MainActivity.this, enabled);
+                        }
+                    }
+                });
+            }
+            @android.webkit.JavascriptInterface
+            public void syncReminders(String scheduleJson, String startDate) {
+                ReminderManager.sync(MainActivity.this, scheduleJson, startDate);
+            }
+        }, "JnNative");
+
+        try {
+            server = new LocalServer(getAssets(), filesDir);
+            int port = server.start();
+            origin = "http://127.0.0.1:" + port;
+            webView.loadUrl(origin + "/");
+        } catch (Exception e) {
+            android.util.Log.e("MainActivity", "启动本地服务失败", e);
+            webView.loadData("<h3 style='font-family:sans-serif;padding:24px'>本地服务启动失败：" + e.getMessage() + "</h3>", "text/html; charset=utf-8", "UTF-8");
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == 901 && grantResults.length > 0 && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            ReminderManager.setEnabled(this, true);
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now - lastBack < 2000) {
+            super.onBackPressed();
+        } else {
+            lastBack = now;
+            android.widget.Toast.makeText(this, "再按一次退出", android.widget.Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (server != null) server.stop();
+        if (webView != null) webView.destroy();
+        super.onDestroy();
+    }
+}

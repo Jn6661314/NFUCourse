@@ -1,0 +1,79 @@
+<view class="container">
+    <view class="background-blobs">
+        <view class="blob blob-1"></view>
+        <view class="blob blob-2"></view>
+        <view class="blob blob-3"></view>
+    </view>
+    <scroll-view scrollY class="content-wrapper" showScrollbar="{{false}}">
+        <view class="header-text fade-in">
+            <text class="greeting">学业档案</text>
+            <text class="sub-greeting">Academic Credit Overview</text>
+        </view>
+        <view class="glass-card main-summary fade-in delay-1">
+            <view class="summary-content">
+                <view class="summary-label">累计修读</view>
+                <view class="big-number-group">
+                    <text class="big-number">{{totalAllCredits}}</text>
+                    <text class="big-unit">学分</text>
+                </view>
+                <view class="summary-footer">
+                    <text class="motto-text">Keep Growing.</text>
+                    <view class="decoration-dots">
+                        <view class="dot"></view>
+                        <view class="dot"></view>
+                    </view>
+                </view>
+            </view>
+        </view>
+        <view bindtap="toggleCourseList" class="glass-card current-term fade-in delay-2">
+            <view class="card-header">
+                <view class="icon-box">
+                    <image class="card-icon" src="/images/book.png"></image>
+                </view>
+                <view class="card-title-group">
+                    <text class="card-title">本学期在修</text>
+                    <text class="card-subtitle">Current Semester</text>
+                </view>
+                <view class="card-right">
+                    <text class="highlight-score">{{totalCurrentCredits}}</text>
+                    <image class="arrow-btn {{isCourseListVisible?'rotate':''}}" src="/images/right.png"></image>
+                </view>
+            </view>
+            <view class="expand-area" wx:if="{{isCourseListVisible}}">
+                <view class="divider"></view>
+                <view class="mini-row" wx:for="{{currentCourses}}" wx:key="index">
+                    <text class="row-name">{{item.title}}</text>
+                    <text class="row-credit">{{item.credit}}</text>
+                </view>
+            </view>
+        </view>
+        <view class="list-section fade-in delay-3">
+            <view class="section-header">学分构成</view>
+            <view bindtap="toggleNature" class="list-item" data-nature="{{item.nature}}" wx:for="{{courseSummary}}" wx:key="nature">
+                <view class="list-main">
+                    <view class="nature-tag {{expandedNatures[item.nature]?'active-tag':''}}">{{item.nature[0]}}</view>
+                    <text class="nature-name">{{item.nature}}</text>
+                    <view class="nature-right">
+                        <text class="nature-score">{{item.totalCredits}}</text>
+                    </view>
+                </view>
+                <view class="list-detail {{expandedNatures[item.nature]?'open':''}}">
+                    <view class="detail-inner">
+                        <view class="detail-row" wx:for="{{item.courses}}" wx:key="name">
+                            <text class="d-name">{{item.name}}</text>
+                            <text class="d-credit">{{item.credit}}</text>
+                        </view>
+                    </view>
+                </view>
+            </view>
+        </view>
+        <view style="height:120rpx;"></view>
+    </scroll-view>
+    <view bindtap="goBack" class="global-back" wx:if="{{showBackButton}}">
+        <image class="back-icon" src="/images/back1.png"></image>
+    </view>
+    <view class="blur-loading" wx:if="{{loading}}">
+        <view class="loading-circle"></view>
+        <text>Loading...</text>
+    </view>
+</view>

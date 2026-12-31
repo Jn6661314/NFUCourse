@@ -1,0 +1,5 @@
+{
+  "usingComponents": {
+    "gradedetail": "components/gradedetail/gradedetail"
+  }
+}

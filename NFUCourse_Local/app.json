@@ -1,0 +1,52 @@
+{
+  "entryPagePath": "pages/schedule/schedule",
+  "pages": [
+    "pages/schedule/schedule",
+    "pages/login/login",
+    "pages/exam/exam",
+    "pages/person/person",
+    "pages/setting/setting",
+    "pages/privacy/privacy",
+    "pages/about/about",
+    "pages/grade/grade",
+    "pages/aggregation/aggregation",
+    "pages/credit/credit",
+    "pages/introduce/introduce",
+    "pages/empty/empty",
+    "pages/manual/manual",
+    "pages/wallpaper/wallpaper",
+    "pages/note/note",
+    "pages/classmates/classmates"
+  ],
+  "permission": {
+    "scope.writePhotosAlbum": {
+      "desc": "用于保存图片到您的相册"
+    }
+  },
+  "tabBar": {
+    "custom": true,
+    "list": [
+      {
+        "text": "课程表",
+        "pagePath": "pages/schedule/schedule",
+        "iconPath": "images/schedule.png"
+      },
+      {
+        "text": "考试",
+        "pagePath": "pages/aggregation/aggregation",
+        "iconPath": "images/exam.png"
+      },
+      {
+        "text": "设置",
+        "pagePath": "pages/setting/setting",
+        "iconPath": "images/settings.png"
+      }
+    ]
+  },
+  "renderer": "webview",
+  "componentFramework": "exparser",
+  "window": {
+    "navigationStyle": "custom"
+  },
+  "plugins": {}
+}

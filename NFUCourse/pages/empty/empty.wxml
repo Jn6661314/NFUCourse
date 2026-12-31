@@ -1,0 +1,46 @@
+<scroll-view scrollY class="page" style="background:{{backgroundGradient}};">
+    <view class="mask"></view>
+    <view class="header">
+        <view class="title">2025-2026 第一学期 自习室</view>
+        <view class="subtitle">神岗基地 / 本部 空教室安排</view>
+        <view ariaRole="tablist" class="seg" style="background:{{backgroundGradient}};">
+            <view class="seg-thumb {{selectedCampus==='本部'?'right':''}}"></view>
+            <view ariaRole="tab" ariaSelected="{{selectedCampus==='神岗'}}" bindtap="onCampusToggle" class="seg-item {{selectedCampus==='神岗'?'active':''}}" data-value="神岗">神岗</view>
+            <view ariaRole="tab" ariaSelected="{{selectedCampus==='本部'}}" bindtap="onCampusToggle" class="seg-item {{selectedCampus==='本部'?'active':''}}" data-value="本部">本部</view>
+        </view>
+    </view>
+    <view class="content">
+        <view class="card" wx:for="{{weekData}}" wx:for-item="dayItem" wx:key="weekDay">
+            <view class="card-head">
+                <view class="day">{{dayItem.weekDay}}</view>
+                <view wx:if="{{dayItem.areas&&dayItem.areas.length}}">
+                    <view class="time-multi" wx:if="{{dayItem.areas[0].isMultiLine}}">
+                        <view class="time-multi-left">
+                            <view class="time-line" wx:for="{{dayItem.areas[0].time}}" wx:key="index">{{item}}</view>
+                        </view>
+                    </view>
+                    <view class="time" wx:else>{{dayItem.areas[0].time}}</view>
+                </view>
+            </view>
+            <view class="rooms" wx:for="{{dayItem.areas}}" wx:for-item="areaItem" wx:key="time">
+                <view bindtap="onRoomTap" class="chip" data-room="{{room}}" wx:for="{{areaItem.rooms}}" wx:for-item="room" wx:key="*this">{{room}}</view>
+                <view class="empty" wx:if="{{!areaItem.rooms||areaItem.rooms.length===0}}">待公布</view>
+            </view>
+        </view>
+        <view class="footer-tip">{{currentGentleMessage}}</view>
+    </view>
+    <view class="modal" wx:if="{{modalVisible}}">
+        <view bindtap="closeModal" class="modal-backdrop"></view>
+        <view class="modal-body">
+            <view class="modal-content">
+                <rich-text nodes="{{modalContent}}"></rich-text>
+            </view>
+            <view class="modal-actions">
+                <button bindtap="closeModal" class="btn">OKK</button>
+            </view>
+        </view>
+    </view>
+    <view bindtap="goBack" class="global-back" wx:if="{{showBackButton}}">
+        <image class="back-icon" src="/images/back3.png"></image>
+    </view>
+</scroll-view>

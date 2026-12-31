@@ -1,0 +1,145 @@
+<view class="classmates-container">
+    <view class="classmates-header" style="background:{{headerGradientColor}};">
+        <view bindtap="navigateBack" class="back-button" hoverClass="button-hover">
+            <text class="back-icon">←</text>
+        </view>
+        <view class="course-info">
+            <view class="course-name">{{courseInfo.title||'未知课程'}}</view>
+            <view class="course-detail">
+                <text class="teacher-info">{{courseInfo.teacher||'未知教师'}}</text>
+                <text class="divider">·</text>
+                <text class="place-info">{{courseInfo.classroom||'未知教室'}}</text>
+            </view>
+            <view class="course-time" wx:if="{{courseInfo.course_time||course_time}}">
+                <text class="time-icon">🕒</text>
+                <text class="time-info">{{courseInfo.course_time||course_time}}</text>
+            </view>
+        </view>
+        <view class="header-decoration"></view>
+    </view>
+    <scroll-view enableBackToTop scrollY class="classmates-content">
+        <view class="loading-container" wx:if="{{loading}}">
+            <view class="loading-spinner" style="border-top-color:{{courseColor}};"></view>
+            <text class="loading-text">正在查找同班同学...</text>
+        </view>
+        <view class="error-container" wx:elif="{{error}}">
+            <image class="error-icon" mode="aspectFit" src="/images/note-empty.png"></image>
+            <text class="error-text">{{errorMsg||'未能获取同班同学信息'}}</text>
+            <view class="action-buttons">
+                <view bindtap="retryLoad" class="retry-button" hoverClass="button-hover" style="background-color:{{courseColor}}">
+                    <text class="retry-icon">↻</text>重新加载</view>
+            </view>
+        </view>
+        <view class="empty-container" wx:elif="{{classmates.length===0}}">
+            <image class="empty-icon" mode="aspectFit" src="/images/note-empty.png"></image>
+            <text class="empty-text">还没有找到同班同学</text>
+            <text class="empty-desc">可能是首次使用，需要先同步课表数据</text>
+            <view class="action-buttons">
+                <view bindtap="refreshClassmates" class="retry-button" hoverClass="button-hover" style="background-color:{{courseColor}}">
+                    <text class="retry-icon">↻</text>同步数据</view>
+            </view>
+        </view>
+        <block wx:else>
+            <view class="classmates-title" style="border-left-color:{{courseColor}}">
+                <text class="title-icon" style="color:{{courseColor}}">🥰</text>
+                <text class="title-text" style="color:{{courseColor}}">同班同学</text>
+                <text class="classmates-count">(共{{classmates.length}}人)</text>
+            </view>
+            <view class="summary-card" style="border-left-color:{{courseColor}}">
+                <text class="summary-text">这门课有<text class="summary-count" style="color:{{courseColor}}">{{classmates.length}}</text>位同学与你一起学习</text>
+            </view>
+            <view class="classmates-list">
+                <view bindtap="onStudentTap" class="classmate-card animation-fade-in" data-id="{{item.student_id}}" style="animation-delay:{{index*0.05}}s" wx:for="{{classmates}}" wx:key="student_id">
+                    <view class="classmate-avatar" style="background:{{courseColor}}">
+                        <text class="avatar-text">{{item.name[0]||'同'}}</text>
+                    </view>
+                    <view class="classmate-info">
+                        <view class="info-top-row">
+                            <text class="classmate-name">{{item.name}}</text>
+                            <text class="classmate-id" wx:if="{{item.is_current_user}}">{{item.student_id}}</text>
+                            <text class="classmate-id" wx:else>••••••••</text>
+                        </view>
+                        <view class="classmate-class-container">
+                            <text class="classmate-class">{{item.class_name}}</text>
+                        </view>
+                    </view>
+                    <view class="card-arrow">›</view>
+                </view>
+            </view>
+            <view class="action-bar" wx:if="{{!loading&&!error&&classmates.length>0}}">
+                <view bindtap="refreshClassmates" class="action-btn refresh-btn" hoverClass="button-hover" style="background:{{courseColor}};">
+                    <text class="action-icon">↻</text>
+                    <text>刷新列表</text>
+                </view>
+            </view>
+        </block>
+        <view class="safe-area-bottom"></view>
+    </scroll-view>
+    <view bindtap="closeStudentDetail" catchtouchmove="preventTouchMove" class="custom-modal {{showStudentDetail?'modal-show':''}}">
+        <view catchtap="stopPropagation" class="modal-content id-card">
+            <view class="id-card-left" style="background:{{courseColor}};">
+                <view class="id-card-left-impact">
+                    <view class="avatar-container">
+                        <view class="id-avatar">
+                            <text class="avatar-text">{{selectedStudent.name[0]||'同'}}</text>
+                        </view>
+                    </view>
+                    <view class="id-path-code">
+                        <text>NFU>Student>{{selectedStudent.class_name}}>></text>
+                        <text wx:if="{{selectedStudent.is_current_user}}">{{selectedStudent.student_id}}</text>
+                        <text wx:else>••••••••</text>
+                    </view>
+                </view>
+            </view>
+            <view class="id-card-right">
+                <view class="id-card-header">
+                    <view class="id-card-logo">
+                        <text class="logo-part-1">NFU</text>
+                        <text class="logo-part-2">IDENTITY CARD</text>
+                    </view>
+                    <view bindtap="closeStudentDetail" class="id-card-close">×</view>
+                </view>
+                <view class="id-card-info">
+                    <view class="info-group">
+                        <view class="info-label">Name</view>
+                        <view class="info-value">{{selectedStudent.name}}</view>
+                    </view>
+                    <view class="info-group">
+                        <view class="info-label">ID</view>
+                        <view class="info-value" wx:if="{{selectedStudent.is_current_user}}">{{selectedStudent.student_id}}</view>
+                        <view class="info-value masked-id" wx:else>
+                            <text class="mask-char">●</text>
+                            <text class="mask-char">●</text>
+                            <text class="mask-char">●</text>
+                            <text class="mask-char">●</text>
+                            <text class="mask-char">●</text>
+                            <text class="mask-char">●</text>
+                            <text class="mask-char">●</text>
+                            <text class="mask-char">●</text>
+                            <text class="mask-char">●</text>
+                            <text class="mask-char">●</text>
+                        </view>
+                    </view>
+                    <view class="info-group">
+                        <view class="info-label">Class</view>
+                        <view class="info-value">{{selectedStudent.class_name}}</view>
+                    </view>
+                    <view class="info-group">
+                        <view class="info-label">Course</view>
+                        <view class="info-value">{{courseInfo.title}}</view>
+                    </view>
+                </view>
+            </view>
+            <view class="id-current-user" style="background:{{courseColor}};" wx:if="{{selectedStudent.is_current_user}}">{{randomBlessing}}</view>
+        </view>
+    </view>
+    <view class="custom-toast {{showToast?'toast-show':''}}" style="--accent-color:{{courseColor}};">
+        <view class="toast-icon" wx:if="{{toastType==='loading'}}">
+            <view class="toast-loading-spinner" style="border-top-color:{{courseColor}};"></view>
+        </view>
+        <view class="toast-icon" wx:elif="{{toastType==='success'}}">
+            <view class="toast-success-icon" style="border-color:{{courseColor}};"></view>
+        </view>
+        <view class="toast-text">{{toastText}}</view>
+    </view>
+</view>
