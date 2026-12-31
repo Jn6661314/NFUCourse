@@ -3,7 +3,7 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_today_bg"
+    android:background="#FFFDFB"
     android:orientation="vertical"
     android:padding="10dp">
 
@@ -18,8 +18,8 @@
             android:id="@+id/widget_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="今日课程"
-            android:textColor="@color/widget_text"
+            android:text="今日课程 · v1.0.9"
+            android:textColor="#4A3543"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -30,7 +30,7 @@
             android:layout_weight="1"
             android:gravity="end"
             android:text="今日"
-            android:textColor="@color/widget_sub"
+            android:textColor="#9A8593"
             android:textSize="11sp" />
     </LinearLayout>
 
@@ -39,21 +39,21 @@
         android:layout_height="1dp"
         android:layout_marginTop="6dp"
         android:layout_marginBottom="6dp"
-        android:background="@color/widget_divider" />
+        android:background="#F0E3EC" />
 
     <TextView
         android:id="@+id/item_0"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="5dp"
-        android:background="@drawable/widget_today_item_bg"
+        android:background="#FAF2F8"
         android:ellipsize="end"
         android:maxLines="2"
         android:paddingLeft="10dp"
         android:paddingTop="6dp"
         android:paddingRight="10dp"
         android:paddingBottom="6dp"
-        android:textColor="@color/widget_text"
+        android:textColor="#4A3543"
         android:textSize="12sp"
         android:visibility="gone" />
 
@@ -62,14 +62,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="5dp"
-        android:background="@drawable/widget_today_item_bg"
+        android:background="#FAF2F8"
         android:ellipsize="end"
         android:maxLines="2"
         android:paddingLeft="10dp"
         android:paddingTop="6dp"
         android:paddingRight="10dp"
         android:paddingBottom="6dp"
-        android:textColor="@color/widget_text"
+        android:textColor="#4A3543"
         android:textSize="12sp"
         android:visibility="gone" />
 
@@ -78,14 +78,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="5dp"
-        android:background="@drawable/widget_today_item_bg"
+        android:background="#FAF2F8"
         android:ellipsize="end"
         android:maxLines="2"
         android:paddingLeft="10dp"
         android:paddingTop="6dp"
         android:paddingRight="10dp"
         android:paddingBottom="6dp"
-        android:textColor="@color/widget_text"
+        android:textColor="#4A3543"
         android:textSize="12sp"
         android:visibility="gone" />
 
@@ -94,14 +94,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="5dp"
-        android:background="@drawable/widget_today_item_bg"
+        android:background="#FAF2F8"
         android:ellipsize="end"
         android:maxLines="2"
         android:paddingLeft="10dp"
         android:paddingTop="6dp"
         android:paddingRight="10dp"
         android:paddingBottom="6dp"
-        android:textColor="@color/widget_text"
+        android:textColor="#4A3543"
         android:textSize="12sp"
         android:visibility="gone" />
 
@@ -110,14 +110,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="5dp"
-        android:background="@drawable/widget_today_item_bg"
+        android:background="#FAF2F8"
         android:ellipsize="end"
         android:maxLines="2"
         android:paddingLeft="10dp"
         android:paddingTop="6dp"
         android:paddingRight="10dp"
         android:paddingBottom="6dp"
-        android:textColor="@color/widget_text"
+        android:textColor="#4A3543"
         android:textSize="12sp"
         android:visibility="gone" />
 
@@ -129,9 +129,9 @@
         android:paddingTop="6dp"
         android:paddingBottom="6dp"
         android:text="尚未同步课表，打开 Jn Schedule 登录即可查看今日课程"
-        android:textColor="@color/widget_sub"
+        android:textColor="#9A8593"
         android:textSize="12sp"
-        android:visibility="gone" />
+        android:visibility="visible" />
 
     <TextView
         android:id="@+id/widget_more"
@@ -139,7 +139,7 @@
         android:layout_height="wrap_content"
         android:gravity="end"
         android:paddingTop="2dp"
-        android:textColor="@color/widget_sub"
+        android:textColor="#9A8593"
         android:textSize="10sp"
         android:visibility="gone" />
 </LinearLayout>

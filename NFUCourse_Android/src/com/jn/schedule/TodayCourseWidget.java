@@ -88,10 +88,12 @@ public class TodayCourseWidget extends AppWidgetProvider {
             return;
         }
         RemoteViews views = buildViews(context, System.currentTimeMillis());
+        android.util.Log.i("TodayCourseWidget", "onUpdate ids=" + java.util.Arrays.toString(appWidgetIds));
         for (int id : appWidgetIds) {
             try {
                 appWidgetManager.updateAppWidget(id, views);
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                android.util.Log.w("TodayCourseWidget", "updateAppWidget(" + id + "): " + e.getMessage());
             }
         }
     }
@@ -146,7 +148,7 @@ public class TodayCourseWidget extends AppWidgetProvider {
             String dateText = new SimpleDateFormat("M月d日", Locale.CHINA).format(now.getTime())
                     + " " + WEEK_CN[now.get(Calendar.DAY_OF_WEEK)];
             views.setTextViewText(R.id.widget_date, dateText);
-            views.setTextViewText(R.id.widget_title, "今日课程");
+            views.setTextViewText(R.id.widget_title, "今日课程 · v1.0.9");
             views.setViewVisibility(R.id.widget_empty, View.GONE);
             views.setViewVisibility(R.id.widget_more, View.GONE);
             for (int rowId : ROW_IDS) {

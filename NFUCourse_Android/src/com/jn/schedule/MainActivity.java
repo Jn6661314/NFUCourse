@@ -136,8 +136,8 @@ public class MainActivity extends Activity {
                             } catch (Exception ignored) {}
                         }
                         Toast.makeText(MainActivity.this, requested
-                                        ? "已发起添加「今日课程」挂件，请在桌面确认"
-                                        : "长按桌面空白处 → 小组件 → Jn Schedule → 今日课程，即可添加到桌面",
+                                        ? "已发起添加「今日课程 v1.0.9」挂件，请在桌面确认；旧挂件请先移除"
+                                        : "长按桌面空白处 → 小组件 → Jn Schedule → 今日课程添加；旧挂件请先移除",
                                 Toast.LENGTH_LONG).show();
                     }
                 });

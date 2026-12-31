@@ -293,13 +293,13 @@ def prepare_assets():
     if (oldRem) oldRem.remove();
     if (!list.querySelector('#' + KEY_UPD)) {
       var upd = makeRow(KEY_UPD, '⬆️', '检查更新（免重装）',
-        '<span style="font-size:11px;color:#b99aab">v' + (window.JnNative.getVersion ? window.JnNative.getVersion() : '1.0.8') + '</span>',
+        '<span style="font-size:11px;color:#b99aab">v' + (window.JnNative.getVersion ? window.JnNative.getVersion() : '1.0.9') + '</span>',
         function () { window.JnNative.checkUpdate(); });
       list.appendChild(upd);
     }
     if (!list.querySelector('#jn_widget_row')) {
       var widget = makeRow('jn_widget_row', '📅', '添加桌面挂件（今日课程）',
-        '<span style="font-size:11px;color:#b99aab">时间·地点</span>',
+        '<span style="font-size:11px;color:#b99aab">时间·地点｜旧挂件白屏请先移除再添加</span>',
         function () {
           if (window.JnNative.requestAddWidget) window.JnNative.requestAddWidget();
         });
