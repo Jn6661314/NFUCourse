@@ -106,12 +106,12 @@ window.__MP_SEED_DEMO__ = async function () {
   link.setAttribute('download', 'JnSchedule.apk');
   link.textContent = '📱 下载安卓APP';
   function setVersion(v) {
-    var ver = String(v || '1.0.13').replace(/[^0-9A-Za-z._-]/g, '');
+    var ver = String(v || '1.0.14').replace(/[^0-9A-Za-z._-]/g, '');
     link.textContent = '📱 下载安卓APP v' + ver;
     link.href = '/downloads/JnSchedule.apk?v=' + encodeURIComponent(ver)
       + (qs ? '&' + qs.replace(/^\?/, '') : '');
   }
-  setVersion('1.0.13');
+  setVersion('1.0.14');
   try {
     fetch('/api/app_update' + qs, { cache: 'no-store' })
       .then(function (r) { return r.json(); })

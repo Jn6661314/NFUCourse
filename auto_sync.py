@@ -62,7 +62,7 @@ TEXT_SUFFIXES = {".js", ".json", ".html", ".htm", ".css", ".wxml", ".wxss", ".ja
 
 REPO_ID = "Jn6661314/NFUCourse"
 REPO_NUM = "1518951027"
-RELEASE_TAG = "v1.0.13"
+RELEASE_TAG = "v1.0.14"
 APK_PATH = ROOT / "NFUCourse_Android" / "JnSchedule.apk"
 WEB_APK = ROOT / "NFUCourse_Web" / "public" / "downloads" / "JnSchedule.apk"
 HOTUPDATE = ROOT / "NFUCourse_Web" / "public" / "downloads" / "hotupdate.zip"
@@ -273,10 +273,10 @@ def sync_release_apk(token, apk_bytes, sha):
     if st == 404:
         body_new = ("## Jn Schedule " + RELEASE_TAG + "（南苑Course 本地化）\n\n"
                     "**安装包：`JnSchedule.apk`**（Android 7.0+，纯本地运行，不依赖云服务）\n\n"
+                    "- 修复桌面挂件「明明有空间却显示省略号」：不再按估算宽度手动截断课程名，交给 TextView 按真实宽度自动换行，课程名、时间、地点完整显示\n"
                     "- 标准挂件只显示当天课程，明日课程仅在大尺寸（含明日）样式展示；超迷你挂件补齐课程名，时间、地点、课程名三要素齐全\n"
                     "- 桌面挂件提供「超迷你 / 标准 / 大尺寸（含明日）」三种尺寸样式，按实际窗口自适应排版，均不显示版本号\n"
                     "- 修复桌面挂件「今天没有课」误判：课表字符串双重编码导致原生 JSON 解析失败，JS/Java 双端解包并修复提醒同步\n"
-                    "- 设置页「添加桌面挂件」可直接选择尺寸，「挂件状态诊断」原生弹窗分别统计三种挂件数量与今日/明日课程明细\n"
                     "- 固定本地服务端口 + Java 原生持久化登录态，彻底修复每次启动都要重新登录；签名证书不变，覆盖安装不丢数据\n\n"
                     "APK SHA-256：`" + sha + "`\n")
         st, rel = gh_req(token, api + "/releases", "POST", {

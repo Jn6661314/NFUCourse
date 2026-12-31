@@ -323,7 +323,10 @@ final class WidgetData {
         return trimTrailingNewline(sb.toString());
     }
 
-    /** 超迷你版：时间 + 地点 + 课程名三要素齐全，无版本号、无日期、无标题。 */
+    /**
+     * 超迷你版：时间 + 地点 + 课程名三要素齐全，无版本号、无日期、无标题。
+     * 文本不做手动截断：桌面实际宽度常大于 AppWidgetOptions 估算值，交回 TextView 按真实宽度换行。
+     */
     private static String renderMini(String sched, String start, long nowMs, int widthDp, int heightDp) {
         if (sched.isEmpty()) return "📅 课表";
         List<Entry> today = parseEntries(sched, start, nowMs, 0);
@@ -340,16 +343,15 @@ final class WidgetData {
 
         String time = next.startTime();
         String place = shortPlace(next.place);
-        int avail = Math.max(36, widthDp - 8);
-        String title = fit(next.title, avail, 10);
+        String title = next.title == null ? "" : next.title.trim();
         if (title.isEmpty()) title = "课程";
         String prefix = isTomorrow ? "明 " : "";
         if (widthDp < 78) {
             // 1x1 极小卡：时间 / 地点 / 课程名 分三行，保证三要素完整
-            return prefix + fit(time, avail, 10) + "\n" + fit(place, avail, 10) + "\n" + title;
+            return prefix + time + "\n" + place + "\n" + title;
         }
         // 2x1 及以上：时间 + 地点 / 课程名
-        return prefix + fit(time + " " + place, avail, 10) + "\n" + title;
+        return prefix + time + " " + place + "\n" + title;
     }
 
     /** 选择当前时间之后尚未结束的第一门今日课程；若都已结束则取今日第一门。 */
@@ -383,7 +385,11 @@ final class WidgetData {
         return p.length() > 9 ? p.substring(0, 9) : p;
     }
 
-    /** 按估算宽度生成单行课程文本：优先保留课程名与地点，逐级精简图标与时间，避免窄尺寸折行。 */
+    /**
+     * 生成单行课程文本：估算宽度足够时才附加图标与完整起止时间，
+     * 课程名等正文一律不手动截断——桌面实际渲染宽度常大于 AppWidgetOptions 估算值，
+     * 按估算截断会出现「明明有空间却显示省略号」，改为交给 TextView 按真实宽度自然换行。
+     */
     private static String courseLine(Entry e, int widthDp) {
         int avail = Math.max(56, widthDp - 10);
         String time = widthDp >= 150 ? e.time : e.startTime();
@@ -391,9 +397,7 @@ final class WidgetData {
         if (estimate(full, 12) <= avail) return full;
         String noIcon = time + "  " + e.place + "  " + e.title;
         if (estimate(noIcon, 12) <= avail) return noIcon;
-        String compact = e.startTime() + " " + e.place + " " + e.title;
-        if (estimate(compact, 12) <= avail) return compact;
-        return fit(e.startTime() + " " + e.place + " " + e.title, avail, 12);
+        return e.startTime() + " " + e.place + " " + e.title;
     }
 
     /** 按中文/emoji 约 0.92sp、ASCII 约 0.50sp、空格约 0.25sp 估算显示宽度。 */
