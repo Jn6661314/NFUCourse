@@ -62,7 +62,7 @@ TEXT_SUFFIXES = {".js", ".json", ".html", ".htm", ".css", ".wxml", ".wxss", ".ja
 
 REPO_ID = "Jn6661314/NFUCourse"
 REPO_NUM = "1518951027"
-RELEASE_TAG = "v1.0.11"
+RELEASE_TAG = "v1.0.12"
 APK_PATH = ROOT / "NFUCourse_Android" / "JnSchedule.apk"
 WEB_APK = ROOT / "NFUCourse_Web" / "public" / "downloads" / "JnSchedule.apk"
 HOTUPDATE = ROOT / "NFUCourse_Web" / "public" / "downloads" / "hotupdate.zip"
@@ -273,11 +273,11 @@ def sync_release_apk(token, apk_bytes, sha):
     if st == 404:
         body_new = ("## Jn Schedule " + RELEASE_TAG + "（南苑Course 本地化）\n\n"
                     "**安装包：`JnSchedule.apk`**（Android 7.0+，纯本地运行，不依赖云服务）\n\n"
+                    "- 桌面挂件新增三种尺寸样式：「超迷你（1x1/2x1，下一节课时间·地点）」「标准（自适应）」「大尺寸（今日+明日双区）」，设置页可直接选择添加\n"
+                    "- 挂件不再显示版本号；标准/大尺寸按实际桌面窗口自适应排版，富余空间下方自动补明日课程表，避免留白\n"
                     "- 修复桌面挂件「今天没有课」误判：课表字符串双重编码导致原生 JSON 解析失败，JS/Java 双端解包并修复提醒同步\n"
-                    "- 挂件窗口缩小并加入系统日历图标与彩色图形排版；设置页「挂件状态诊断」改为原生弹窗，直接显示今日课程明细\n"
-                    "- 挂件仅显示当天课程名、时间与地点，点击直达课表；纯本地显示，不发起网络请求\n"
-                    "- 固定本地服务端口 + Java 原生持久化登录态，彻底修复每次启动都要重新登录\n"
-                    "- 上课提醒开关切页保持、真实教务登录/课表/成绩与自定义学期切换；签名证书不变，覆盖安装不丢数据\n\n"
+                    "- 设置页「挂件状态诊断」改为原生弹窗，分别显示三种挂件数量与今日/明日课程明细\n"
+                    "- 固定本地服务端口 + Java 原生持久化登录态，彻底修复每次启动都要重新登录；签名证书不变，覆盖安装不丢数据\n\n"
                     "APK SHA-256：`" + sha + "`\n")
         st, rel = gh_req(token, api + "/releases", "POST", {
             "tag_name": RELEASE_TAG,

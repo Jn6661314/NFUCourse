@@ -304,7 +304,7 @@ def prepare_assets():
     if (oldRem) oldRem.remove();
     if (!list.querySelector('#' + KEY_UPD)) {
       var upd = makeRow(KEY_UPD, '⬆️', '检查更新（免重装）',
-        '<span id="jn_upd_ver" style="font-size:11px;color:#b99aab">v' + (window.JnNative.getVersion ? window.JnNative.getVersion() : '1.0.11') + '</span>',
+        '<span id="jn_upd_ver" style="font-size:11px;color:#b99aab">v' + (window.JnNative.getVersion ? window.JnNative.getVersion() : '1.0.12') + '</span>',
         function () {
           if (window.JnNative.checkUpdate) window.JnNative.checkUpdate();
           else alert('当前不是安卓原生 APP，无法检查更新');
@@ -315,7 +315,7 @@ def prepare_assets():
     if (updVer && window.JnNative.getVersion) updVer.textContent = 'v' + window.JnNative.getVersion();
     if (!list.querySelector('#jn_widget_row')) {
       var widget = makeRow('jn_widget_row', '📅', '添加桌面挂件（今日课程）',
-        '<span id="jn_widget_status" style="font-size:11px;color:#b99aab">时间·地点</span>',
+        '<span id="jn_widget_status" style="font-size:11px;color:#b99aab">超迷你/标准/大尺寸</span>',
         function () {
           if (window.JnNative.requestAddWidget) window.JnNative.requestAddWidget();
           else alert('当前不是安卓原生 APP，无法添加桌面挂件');
@@ -324,7 +324,7 @@ def prepare_assets():
     }
     if (!list.querySelector('#jn_diag_row')) {
       var diag = makeRow('jn_diag_row', '🔍', '挂件状态诊断',
-        '<span style="font-size:11px;color:#b99aab">版本·今日课程</span>',
+        '<span style="font-size:11px;color:#b99aab">今日·明日课程</span>',
         function () {
           if (window.JnNative.showWidgetDiagnostics) {
             window.JnNative.showWidgetDiagnostics();

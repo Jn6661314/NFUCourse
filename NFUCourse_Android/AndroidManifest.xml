@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.jn.schedule"
-    android:versionCode="12"
-    android:versionName="1.0.11">
+    android:versionCode="13"
+    android:versionName="1.0.12">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -28,6 +28,19 @@
             </intent-filter>
         </activity>
         <receiver android:name=".ReminderReceiver" android:exported="false" />
+        <!-- 超迷你挂件：1x1 / 2x1，仅下一节课时间与地点 -->
+        <receiver
+            android:name=".MiniCourseWidget"
+            android:exported="true"
+            android:label="@string/widget_mini_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_mini_provider" />
+        </receiver>
+        <!-- 标准挂件：自适应尺寸，富余时追加明日课程；兼作系统广播入口刷新全部样式 -->
         <receiver
             android:name=".TodayCourseWidget"
             android:exported="true"
@@ -43,6 +56,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_today_provider" />
+        </receiver>
+        <!-- 大尺寸挂件：今日 + 明日双区 -->
+        <receiver
+            android:name=".WideCourseWidget"
+            android:exported="true"
+            android:label="@string/widget_wide_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_wide_provider" />
         </receiver>
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>

@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Jn Schedule</string>
-    <string name="widget_today_label">今日课程（时间·地点）</string>
+    <string name="widget_mini_label">今日课程 · 超迷你</string>
+    <string name="widget_today_label">今日课程 · 标准</string>
+    <string name="widget_wide_label">今日课程 · 大尺寸（含明日）</string>
 </resources>

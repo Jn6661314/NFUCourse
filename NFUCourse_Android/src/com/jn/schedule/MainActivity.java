@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.appwidget.AppWidgetManager;
 import android.app.PendingIntent;
 import android.content.ComponentName;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -145,31 +146,50 @@ public class MainActivity extends Activity {
             public void refreshWidget() {
                 TodayCourseWidget.refreshAll(MainActivity.this);
             }
-            /** 请求系统把「今日课程」挂件固定到桌面；不支持时给出长按添加引导 */
+            /** 选择桌面挂件尺寸（超迷你 / 标准 / 大尺寸含明日）并请求固定到桌面 */
             @android.webkit.JavascriptInterface
             public void requestAddWidget() {
                 runOnUiThread(new Runnable() {
                     @Override public void run() {
-                        boolean requested = false;
-                        if (Build.VERSION.SDK_INT >= 26) {
-                            try {
-                                AppWidgetManager mgr = AppWidgetManager.getInstance(MainActivity.this);
-                                if (mgr.isRequestPinAppWidgetSupported()) {
-                                    PendingIntent cb = PendingIntent.getBroadcast(MainActivity.this, 0,
-                                            new Intent(MainActivity.this, TodayCourseWidget.class)
-                                                    .setAction(TodayCourseWidget.ACTION_REFRESH),
-                                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                                    requested = mgr.requestPinAppWidget(
-                                            new ComponentName(MainActivity.this, TodayCourseWidget.class), null, cb);
-                                }
-                            } catch (Exception ignored) {}
-                        }
-                        Toast.makeText(MainActivity.this, requested
-                                        ? "已发起添加「今日课程 v1.0.11」挂件，请在桌面确认；旧挂件请先移除"
-                                        : "长按桌面空白处 → 小组件 → Jn Schedule → 今日课程添加；旧挂件请先移除",
-                                Toast.LENGTH_LONG).show();
+                        final String[] labels = {
+                                "超迷你（1x1/2x1，下一节课时间·地点）",
+                                "标准（自适应尺寸，今日 + 明日课程）",
+                                "大尺寸（今日 + 明日双区）"
+                        };
+                        final Class<?>[] classes = {
+                                MiniCourseWidget.class, TodayCourseWidget.class, WideCourseWidget.class
+                        };
+                        new AlertDialog.Builder(MainActivity.this)
+                                .setTitle("选择桌面挂件尺寸")
+                                .setItems(labels, new DialogInterface.OnClickListener() {
+                                    @Override public void onClick(DialogInterface d, int which) {
+                                        pinWidget(classes[which], labels[which]);
+                                    }
+                                })
+                                .setNegativeButton(android.R.string.cancel, null)
+                                .show();
                     }
                 });
+            }
+            private void pinWidget(Class<?> cls, String label) {
+                boolean requested = false;
+                if (Build.VERSION.SDK_INT >= 26) {
+                    try {
+                        AppWidgetManager mgr = AppWidgetManager.getInstance(MainActivity.this);
+                        if (mgr.isRequestPinAppWidgetSupported()) {
+                            PendingIntent cb = PendingIntent.getBroadcast(MainActivity.this, 0,
+                                    new Intent(MainActivity.this, TodayCourseWidget.class)
+                                            .setAction(TodayCourseWidget.ACTION_REFRESH),
+                                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                            requested = mgr.requestPinAppWidget(
+                                    new ComponentName(MainActivity.this, cls), null, cb);
+                        }
+                    } catch (Exception ignored) {}
+                }
+                Toast.makeText(MainActivity.this, requested
+                                ? "已发起添加「" + label + "」挂件，请在桌面确认；也可长按桌面 → 小组件 → Jn Schedule 选择尺寸"
+                                : "长按桌面空白处 → 小组件 → Jn Schedule，可选「超迷你 / 标准 / 大尺寸」",
+                        Toast.LENGTH_LONG).show();
             }
             /** 挂件状态诊断：版本、桌面挂件数、原生课表同步情况，供设置页自证 */
             @android.webkit.JavascriptInterface
@@ -187,7 +207,10 @@ public class MainActivity extends Activity {
                     JSONObject d = new JSONObject();
                     d.put("version", updateManager.localVersion());
                     d.put("versionCode", localVersionCode());
-                    d.put("widgetCount", TodayCourseWidget.widgetCount(MainActivity.this));
+                    d.put("widgetCount", WidgetData.totalWidgetCount(MainActivity.this));
+                    d.put("miniCount", WidgetData.widgetCount(MainActivity.this, MiniCourseWidget.class));
+                    d.put("standardCount", TodayCourseWidget.widgetCount(MainActivity.this));
+                    d.put("wideCount", WidgetData.widgetCount(MainActivity.this, WideCourseWidget.class));
                     d.put("hasSchedule", !s.isEmpty() && !"{}".equals(s));
                     d.put("scheduleLength", s.length());
                     d.put("startDate", start);
@@ -205,16 +228,25 @@ public class MainActivity extends Activity {
                             String[] data = TodayCourseWidget.loadScheduleAndStart(MainActivity.this);
                             String sched = data[0];
                             String start = data[1];
+                            long now = System.currentTimeMillis();
                             List<TodayCourseWidget.Entry> entries = sched.isEmpty()
                                     ? java.util.Collections.<TodayCourseWidget.Entry>emptyList()
-                                    : TodayCourseWidget.parseEntries(sched, start, System.currentTimeMillis());
+                                    : TodayCourseWidget.parseEntries(sched, start, now);
+                            List<TodayCourseWidget.Entry> tomorrow = sched.isEmpty()
+                                    ? java.util.Collections.<TodayCourseWidget.Entry>emptyList()
+                                    : TodayCourseWidget.parseEntries(sched, start, now, 1);
                             StringBuilder msg = new StringBuilder();
                             msg.append("版本：v").append(updateManager.localVersion())
                                     .append("（versionCode ").append(localVersionCode()).append("）\n")
-                                    .append("桌面挂件数：").append(TodayCourseWidget.widgetCount(MainActivity.this)).append("\n")
+                                    .append("桌面挂件数：").append(WidgetData.totalWidgetCount(MainActivity.this))
+                                    .append("（超迷你 ").append(WidgetData.widgetCount(MainActivity.this, MiniCourseWidget.class))
+                                    .append(" / 标准 ").append(TodayCourseWidget.widgetCount(MainActivity.this))
+                                    .append(" / 大尺寸 ").append(WidgetData.widgetCount(MainActivity.this, WideCourseWidget.class))
+                                    .append("）\n")
                                     .append("原生课表：").append(sched.isEmpty() ? "未同步" : ("已同步 " + sched.length() + " 字符")).append("\n")
                                     .append("开学日期：").append(start.isEmpty() ? "未设置" : start).append("\n")
-                                    .append("今日课程：").append(entries.size()).append(" 门\n");
+                                    .append("今日课程：").append(entries.size()).append(" 门，明日课程：")
+                                    .append(tomorrow.size()).append(" 门\n");
                             for (TodayCourseWidget.Entry e : entries) {
                                 msg.append("  · ").append(e.time).append("  ").append(e.place)
                                         .append("  ").append(e.title).append("\n");

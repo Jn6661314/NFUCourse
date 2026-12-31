@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 超迷你挂件：单个 TextView，无图标、无嵌套、无自定义资源，适配 1x1 / 2x1 极小窗口。 -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_mini_text"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FFF8FB"
+    android:gravity="center"
+    android:lineSpacingExtra="1dp"
+    android:padding="5dp"
+    android:text="📅"
+    android:textColor="#3A2C34"
+    android:textSize="11sp" />

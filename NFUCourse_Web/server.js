@@ -48,11 +48,11 @@ const ANNOUNCEMENTS = [
 ];
 
 const APP_UPDATE = {
-  version: '1.0.11',
-  versionCode: 12,
-  hotUpdateVersion: '1.0.11',
-  minApkVersionCode: 12,
-  notes: '修复桌面挂件「今天没有课」误判（课表字符串双重编码导致原生解析失败），挂件窗口缩小并加入系统日历图标与彩色图形排版；修复设置页「挂件状态诊断」按钮点击无反应（接管 WebView alert 并改为原生弹窗，直接显示今日课程明细）。本次涉及原生组件，1.0.10 及更早版本需下载完整安装包覆盖安装。'
+  version: '1.0.12',
+  versionCode: 13,
+  hotUpdateVersion: '1.0.12',
+  minApkVersionCode: 13,
+  notes: '桌面挂件提供「超迷你 / 标准 / 大尺寸（含明日）」三种尺寸样式并支持按实际窗口自适应排版；挂件不再显示版本号，大尺寸与富余空间下方自动补明日课程表。设置页「添加桌面挂件」可直接选择尺寸。本次新增原生挂件组件，1.0.11 及更早版本需下载完整安装包覆盖安装。'
 };
 
 function send(res, data, status = 200, type = 'application/json; charset=utf-8') {
@@ -117,7 +117,7 @@ function apiRoute(p, body, req) {
       notes: APP_UPDATE.notes,
       hotUpdateEligible: eligible,
       requiresFullApk: !eligible,
-      hotUpdateReason: eligible ? '' : '当前安装包原生版本过低（需 v1.0.11 及以上，含桌面挂件今日课程解析与诊断修复），热更新无法生效，必须下载完整安装包',
+      hotUpdateReason: eligible ? '' : '当前安装包原生版本过低（需 v1.0.12 及以上，含超迷你/标准/大尺寸三种桌面挂件组件），热更新无法生效，必须下载完整安装包',
       hotUpdate: {
         version: APP_UPDATE.hotUpdateVersion,
         minApkVersionCode: APP_UPDATE.minApkVersionCode,

@@ -11,7 +11,7 @@
     android:drawableTint="#D67C9B"
     android:gravity="top|left"
     android:lineSpacingExtra="3dp"
-    android:padding="10dp"
-    android:text="📅 今日课程 · v1.0.11\n正在读取课表…"
+    android:padding="8dp"
+    android:text="📅 今日课程\n正在读取课表…"
     android:textColor="#3A2C34"
     android:textSize="12sp" />
