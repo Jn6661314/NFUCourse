@@ -48,10 +48,10 @@ const ANNOUNCEMENTS = [
 ];
 
 const APP_UPDATE = {
-  version: '1.0.0',
-  versionCode: 1,
-  hotUpdateVersion: '1.0.0',
-  notes: '纯本地运行，支持自定义学期课表切换、直接连接教务系统与免重装热更新。'
+  version: '1.0.1',
+  versionCode: 2,
+  hotUpdateVersion: '1.0.1',
+  notes: '修复每次进入 APP 需要重新登录（登录态跨启动持久化）与上课提醒开关切页后显示关闭的问题；免重装热更新即可生效。'
 };
 
 function send(res, data, status = 200, type = 'application/json; charset=utf-8') {

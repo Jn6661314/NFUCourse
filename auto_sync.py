@@ -217,51 +217,40 @@ def sync_github_via_api(token, message):
         raise RuntimeError("读取远端 main 失败: " + str(st) + " " + str(ref))
     remote_sha = ref["object"]["sha"]
 
-    has_local = subprocess.run(
-        ["git", "cat-file", "-e", remote_sha + "^{commit}"], cwd=ROOT
-    ).returncode == 0
-    if has_local:
-        diff = subprocess.check_output(
-            ["git", "diff", "--name-status", remote_sha, "HEAD"], cwd=ROOT
-        ).decode("utf-8", errors="replace").splitlines()
-        paths = []
-        for line in diff:
-            parts = line.split("\t")
-            if len(parts) >= 2:
-                paths.append(parts[-1])
-    else:
-        paths = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode(
-            "utf-8", errors="replace"
-        ).split("\0")
-        paths = [p for p in paths if p]
+    st0, rcommit = gh_req(token, api + "/git/commits/" + remote_sha)
+    if st0 != 200:
+        raise RuntimeError("读取远端 commit 失败: " + str(st0))
+    st_tree, rtree = gh_req(token, api + "/git/trees/" + rcommit["tree"]["sha"] + "?recursive=1")
+    if st_tree != 200:
+        raise RuntimeError("读取远端 tree 失败: " + str(st_tree))
+    remote_files = {e["path"]: e["sha"] for e in rtree.get("tree", []) if e.get("type") == "blob"}
 
-    modes = {}
-    for line in subprocess.check_output(["git", "ls-files", "-s", "-z"], cwd=ROOT).decode(
+    local_files = {}
+    for line in subprocess.check_output(["git", "ls-tree", "-r", "HEAD", "-z"], cwd=ROOT).decode(
         "utf-8", errors="replace"
     ).split("\0"):
         if not line:
             continue
         meta, rel = line.split("\t", 1)
-        modes[rel] = meta.split()[0]
+        mode, typ, sha = meta.split()
+        if typ == "blob":
+            local_files[rel] = (mode, sha)
 
     entries = []
-    for rel in paths:
+    for rel, (mode, sha) in sorted(local_files.items()):
+        if remote_files.get(rel) == sha:
+            continue
         p = ROOT / rel
-        if p.is_file():
-            st, blob = gh_req(token, api + "/git/blobs", "POST",
-                              {"content": base64.b64encode(p.read_bytes()).decode(), "encoding": "base64"})
-            if st != 201:
-                raise RuntimeError("创建 blob 失败 " + rel + ": " + str(st) + " " + str(blob))
-            entries.append({"path": rel, "mode": modes.get(rel, "100644"), "type": "blob", "sha": blob["sha"]})
-        else:
-            entries.append({"path": rel, "mode": "100644", "type": "blob", "sha": None})
+        st, blob = gh_req(token, api + "/git/blobs", "POST",
+                          {"content": base64.b64encode(p.read_bytes()).decode(), "encoding": "base64"})
+        if st != 201:
+            raise RuntimeError("创建 blob 失败 " + rel + ": " + str(st) + " " + str(blob))
+        entries.append({"path": rel, "mode": mode, "type": "blob", "sha": blob["sha"]})
+    for rel in sorted(set(remote_files) - set(local_files)):
+        entries.append({"path": rel, "mode": "100644", "type": "blob", "sha": None})
     if not entries:
         log("API_SYNC_NO_DIFF")
         return True
-
-    st0, rcommit = gh_req(token, api + "/git/commits/" + remote_sha)
-    if st0 != 200:
-        raise RuntimeError("读取远端 commit 失败: " + str(st0))
     st, tree = gh_req(token, api + "/git/trees", "POST",
                       {"base_tree": rcommit["tree"]["sha"], "tree": entries})
     if st != 201:

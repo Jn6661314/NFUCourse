@@ -104,6 +104,53 @@ def prepare_assets():
 (function () {
   if (!window.JnNative) return;
   var KEY_UPD = 'jn_update_row', KEY_REM = 'jn_reminder_row';
+
+  // ---- 登录态跨启动持久化 ----
+  // 本地服务每次启动端口不同，WebView 的 localStorage 按 origin 隔离；
+  // Cookie 按 host 共享（不区分端口），因此把凭据同时镜像到 Cookie，
+  // 仅通过热更新即可修复「每次进入 APP 都要重新登录」。
+  var CRED_KEY = 'jn_cred';
+  function readCookie(name) {
+    try {
+      var parts = document.cookie.split(';');
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i].trim();
+        if (p.indexOf(name + '=') === 0) return decodeURIComponent(p.slice(name.length + 1));
+      }
+    } catch (e) {}
+    return '';
+  }
+  function writeCredCookie(u, p) {
+    try {
+      if (!u || !p) { document.cookie = CRED_KEY + '=; path=/; max-age=0'; return; }
+      document.cookie = CRED_KEY + '=' + encodeURIComponent(JSON.stringify({ u: u, p: p }))
+        + '; path=/; max-age=31536000; SameSite=Lax';
+    } catch (e) {}
+  }
+  function currentCred() {
+    try {
+      return { u: wx.getStorageSync('username') || '', p: wx.getStorageSync('password') || '' };
+    } catch (e) { return { u: '', p: '' }; }
+  }
+  var savedCred = null;
+  try { savedCred = JSON.parse(readCookie(CRED_KEY)); } catch (e) {}
+  if (savedCred && savedCred.u && savedCred.p) {
+    try {
+      var lu = wx.getStorageSync('username') || '', lp = wx.getStorageSync('password') || '';
+      if (lu !== savedCred.u || lp !== savedCred.p) {
+        if (lu === 'demo') {
+          ['schedule', 'scheduleCacheVersion', 'scheduleUploaded', 'scoreList', 'gradeCache']
+            .forEach(function (k) { wx.removeStorageSync(k); });
+        }
+        wx.setStorageSync('username', savedCred.u);
+        wx.setStorageSync('password', savedCred.p);
+      }
+    } catch (e) {}
+  } else {
+    var existing = currentCred();
+    if (existing.u && existing.p && existing.u !== 'demo') writeCredCookie(existing.u, existing.p);
+  }
+
   function syncReminders() {
     try {
       var s = wx.getStorageSync('schedule');
@@ -118,11 +165,52 @@ def prepare_assets():
   var origSet = wx.setStorageSync;
   wx.setStorageSync = function (k, v) {
     var r = origSet.apply(wx, arguments);
+    if (k === 'username' || k === 'password') {
+      var c = currentCred();
+      writeCredCookie(c.u, c.p);
+    }
     if (k === 'schedule' || k === 'semesterStartDate' || k === 'remoteConfig') setTimeout(syncReminders, 120);
+    return r;
+  };
+  var origRemove = wx.removeStorageSync;
+  wx.removeStorageSync = function (k) {
+    var r = origRemove.apply(wx, arguments);
+    if (k === 'username' || k === 'password') {
+      var c = currentCred();
+      if (c.u && c.p && c.u !== 'demo') writeCredCookie(c.u, c.p);
+      else writeCredCookie('', '');
+    }
+    return r;
+  };
+  var origClear = wx.clearStorageSync;
+  wx.clearStorageSync = function () {
+    var r = origClear.apply(wx, arguments);
+    writeCredCookie('', '');
     return r;
   };
   setTimeout(syncReminders, 600);
   window.addEventListener('hashchange', function () { setTimeout(syncReminders, 200); });
+
+  // 有持久化凭据时自动完成登录，无需每次进入手动点登录
+  var autoLoginTried = false;
+  function tryAutoLogin() {
+    if (autoLoginTried) return;
+    var c = currentCred();
+    if (!c.u || !c.p || c.u === 'demo' || c.p === 'demo') return;
+    var hash = location.hash || '';
+    if (hash && hash.indexOf('#/pages/login/login') !== 0) return;
+    var btn = document.querySelector('#mp-view .login-btn');
+    if (!btn || btn.disabled) return;
+    autoLoginTried = true;
+    setTimeout(function () { btn.click(); }, 100);
+  }
+  var autoLoginTicks = 0;
+  var autoLoginTimer = setInterval(function () {
+    autoLoginTicks++;
+    tryAutoLogin();
+    if (autoLoginTicks > 60 || autoLoginTried) clearInterval(autoLoginTimer);
+  }, 200);
+  window.addEventListener('hashchange', function () { setTimeout(tryAutoLogin, 200); });
 
   function makeRow(id, icon, label, rightHtml, onClick) {
     var row = document.createElement('div');
@@ -134,13 +222,30 @@ def prepare_assets():
     row.addEventListener('click', onClick);
     return row;
   }
-  function refreshReminderRow() {
+  function setReminderBadge(on) {
     var row = document.getElementById(KEY_REM);
-    if (!row) return;
-    var on = window.JnNative.isReminderEnabled();
-    var badge = row.querySelector('.jn-rem-state');
-    if (badge) badge.textContent = on ? '已开启' : '已关闭';
+    var badge = row && row.querySelector('.jn-rem-state');
+    if (!badge) return;
+    var txt = on ? '已开启' : '已关闭';
+    if (badge.textContent !== txt) {
+      badge.textContent = txt;
+      badge.style.color = on ? '#2fa36b' : '#b99aab';
+    }
   }
+  function refreshReminderRow() {
+    setReminderBadge(!!window.JnNative.isReminderEnabled());
+  }
+  var remPoll = null;
+  function watchReminderState() {
+    if (remPoll) clearInterval(remPoll);
+    var ticks = 0;
+    remPoll = setInterval(function () {
+      ticks++;
+      refreshReminderRow();
+      if (ticks > 20) { clearInterval(remPoll); remPoll = null; }
+    }, 200);
+  }
+  window.addEventListener('jn-reminder-changed', watchReminderState);
   function ensure() {
     var list = document.querySelector('.settings-list');
     if (!list) return;
@@ -150,11 +255,12 @@ def prepare_assets():
         function () {
           var next = !window.JnNative.isReminderEnabled();
           window.JnNative.setReminderEnabled(next);
-          setTimeout(refreshReminderRow, 400);
+          setReminderBadge(next);
+          watchReminderState();
         });
       list.appendChild(rem);
-      refreshReminderRow();
     }
+    refreshReminderRow();
     if (!list.querySelector('#' + KEY_UPD)) {
       var upd = makeRow(KEY_UPD, '⬆️', '检查更新（免重装）',
         '<span style="font-size:11px;color:#b99aab">v' + (window.JnNative.getVersion ? window.JnNative.getVersion() : '1.0.0') + '</span>',
