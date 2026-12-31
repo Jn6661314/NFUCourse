@@ -67,8 +67,9 @@ public class ReminderManager {
     /** 由网页 JS 桥调用：缓存课表并重新排程 */
     public static void sync(Context c, String scheduleJson, String startDate) {
         SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        if (scheduleJson != null && !scheduleJson.isEmpty()) {
-            sp.edit().putString(KEY_SCHEDULE, scheduleJson).apply();
+        String clean = TodayCourseWidget.unwrapJson(scheduleJson);
+        if (!clean.isEmpty()) {
+            sp.edit().putString(KEY_SCHEDULE, clean).apply();
         }
         if (startDate != null && !startDate.isEmpty()) {
             sp.edit().putString(KEY_START, startDate).apply();
@@ -77,14 +78,15 @@ public class ReminderManager {
             createChannel(c);
             rescheduleFromStored(c);
         }
+        TodayCourseWidget.refreshAll(c);
     }
 
     public static void rescheduleFromStored(Context c) {
         SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         if (!isEnabled(c)) return;
-        String sched = sp.getString(KEY_SCHEDULE, "");
+        String sched = TodayCourseWidget.unwrapJson(sp.getString(KEY_SCHEDULE, ""));
         String start = sp.getString(KEY_START, "");
-        if (sched == null || sched.isEmpty() || start == null || start.isEmpty()) return;
+        if (sched.isEmpty() || start == null || start.isEmpty()) return;
         try {
             buildAlarms(c, new JSONObject(sched), parseDate(start));
         } catch (Exception e) {

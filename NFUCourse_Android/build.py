@@ -227,7 +227,18 @@ def prepare_assets():
         var cfg = wx.getStorageSync('remoteConfig') || {};
         start = cfg.SEMESTER_START_DATE || '';
       }
-      window.JnNative.syncReminders(s ? JSON.stringify(s) : '', start || '');
+      // schedule 在部分版本已以 JSON 字符串落盘；若直接 JSON.stringify 会造成双重编码，
+      // 导致 Java 侧 new JSONObject 解析失败、挂件永远显示「今天没有课」。
+      if (typeof s !== 'string') s = s ? JSON.stringify(s) : '';
+      else {
+        var guard = 0;
+        while (s.charAt(0) === '"' && guard++ < 3) {
+          try { var parsed = JSON.parse(s); if (typeof parsed !== 'string') break; s = parsed; }
+          catch (_) { break; }
+        }
+        if (typeof s !== 'string') s = JSON.stringify(s);
+      }
+      window.JnNative.syncReminders(s || '', start || '');
       if (window.JnNative.refreshWidget) window.JnNative.refreshWidget();
     } catch (e) {}
   }
@@ -293,7 +304,7 @@ def prepare_assets():
     if (oldRem) oldRem.remove();
     if (!list.querySelector('#' + KEY_UPD)) {
       var upd = makeRow(KEY_UPD, '⬆️', '检查更新（免重装）',
-        '<span id="jn_upd_ver" style="font-size:11px;color:#b99aab">v' + (window.JnNative.getVersion ? window.JnNative.getVersion() : '1.0.10') + '</span>',
+        '<span id="jn_upd_ver" style="font-size:11px;color:#b99aab">v' + (window.JnNative.getVersion ? window.JnNative.getVersion() : '1.0.11') + '</span>',
         function () {
           if (window.JnNative.checkUpdate) window.JnNative.checkUpdate();
           else alert('当前不是安卓原生 APP，无法检查更新');
@@ -313,8 +324,12 @@ def prepare_assets():
     }
     if (!list.querySelector('#jn_diag_row')) {
       var diag = makeRow('jn_diag_row', '🔍', '挂件状态诊断',
-        '<span style="font-size:11px;color:#b99aab">版本·课表同步</span>',
+        '<span style="font-size:11px;color:#b99aab">版本·今日课程</span>',
         function () {
+          if (window.JnNative.showWidgetDiagnostics) {
+            window.JnNative.showWidgetDiagnostics();
+            return;
+          }
           var d = {};
           try { d = JSON.parse(window.JnNative.widgetDiagnostics() || '{}'); } catch (e) {}
           alert('版本：' + (d.version || '未知') + '（versionCode ' + d.versionCode + '）\\n'

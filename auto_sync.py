@@ -62,7 +62,7 @@ TEXT_SUFFIXES = {".js", ".json", ".html", ".htm", ".css", ".wxml", ".wxss", ".ja
 
 REPO_ID = "Jn6661314/NFUCourse"
 REPO_NUM = "1518951027"
-RELEASE_TAG = "v1.0.10"
+RELEASE_TAG = "v1.0.11"
 APK_PATH = ROOT / "NFUCourse_Android" / "JnSchedule.apk"
 WEB_APK = ROOT / "NFUCourse_Web" / "public" / "downloads" / "JnSchedule.apk"
 HOTUPDATE = ROOT / "NFUCourse_Web" / "public" / "downloads" / "hotupdate.zip"
@@ -273,8 +273,9 @@ def sync_release_apk(token, apk_bytes, sha):
     if st == 404:
         body_new = ("## Jn Schedule " + RELEASE_TAG + "（南苑Course 本地化）\n\n"
                     "**安装包：`JnSchedule.apk`**（Android 7.0+，纯本地运行，不依赖云服务）\n\n"
-                    "- 修复 vivo OriginOS 等桌面「无法添加小部件 / 白屏加载圈」：挂件精简为单个 TextView 极简布局，去掉嵌套视图、自定义 drawable/color 与 previewLayout\n"
-                    "- 新增设置页「挂件状态诊断」（版本、桌面挂件数、课表同步状态）与检查更新即时反馈；挂件仅显示当天课程名、时间与地点，点击直达课表\n"
+                    "- 修复桌面挂件「今天没有课」误判：课表字符串双重编码导致原生 JSON 解析失败，JS/Java 双端解包并修复提醒同步\n"
+                    "- 挂件窗口缩小并加入系统日历图标与彩色图形排版；设置页「挂件状态诊断」改为原生弹窗，直接显示今日课程明细\n"
+                    "- 挂件仅显示当天课程名、时间与地点，点击直达课表；纯本地显示，不发起网络请求\n"
                     "- 固定本地服务端口 + Java 原生持久化登录态，彻底修复每次启动都要重新登录\n"
                     "- 上课提醒开关切页保持、真实教务登录/课表/成绩与自定义学期切换；签名证书不变，覆盖安装不丢数据\n\n"
                     "APK SHA-256：`" + sha + "`\n")

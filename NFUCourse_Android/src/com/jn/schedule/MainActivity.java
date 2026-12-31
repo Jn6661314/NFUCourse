@@ -1,6 +1,7 @@
 package com.jn.schedule;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.appwidget.AppWidgetManager;
 import android.app.PendingIntent;
 import android.content.ComponentName;
@@ -10,6 +11,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.content.SharedPreferences;
 import android.webkit.CookieManager;
+import android.webkit.JsResult;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -20,6 +23,7 @@ import android.widget.Toast;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.util.List;
 
 /** 纯本地运行入口：WebView 只连接应用内 127.0.0.1 服务。 */
 public class MainActivity extends Activity {
@@ -59,6 +63,29 @@ public class MainActivity extends Activity {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
                     catch (Exception ignored) {}
                     return true;
+                }
+                return true;
+            }
+        });
+        // WebView 默认吞掉 window.alert，导致设置页诊断等按钮点击无任何反馈；
+        // 这里接管为原生弹窗，保证所有 JS 提示都能看见。
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
+                try {
+                    new AlertDialog.Builder(MainActivity.this)
+                            .setTitle("Jn Schedule")
+                            .setMessage(message)
+                            .setPositiveButton(android.R.string.ok, new android.content.DialogInterface.OnClickListener() {
+                                @Override public void onClick(android.content.DialogInterface d, int w) { result.confirm(); }
+                            })
+                            .setOnCancelListener(new android.content.DialogInterface.OnCancelListener() {
+                                @Override public void onCancel(android.content.DialogInterface d) { result.cancel(); }
+                            })
+                            .show();
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show();
+                    result.confirm();
                 }
                 return true;
             }
@@ -138,7 +165,7 @@ public class MainActivity extends Activity {
                             } catch (Exception ignored) {}
                         }
                         Toast.makeText(MainActivity.this, requested
-                                        ? "已发起添加「今日课程 v1.0.10」挂件，请在桌面确认；旧挂件请先移除"
+                                        ? "已发起添加「今日课程 v1.0.11」挂件，请在桌面确认；旧挂件请先移除"
                                         : "长按桌面空白处 → 小组件 → Jn Schedule → 今日课程添加；旧挂件请先移除",
                                 Toast.LENGTH_LONG).show();
                     }
@@ -168,6 +195,41 @@ public class MainActivity extends Activity {
                 } catch (Exception e) {
                     return "{\"version\":\"unknown\",\"versionCode\":0,\"widgetCount\":-1,\"hasSchedule\":false,\"scheduleLength\":0,\"startDate\":\"\"}";
                 }
+            }
+            /** 设置页「挂件状态诊断」：原生弹窗直接显示版本、挂件数、课表同步与今日课程明细 */
+            @android.webkit.JavascriptInterface
+            public void showWidgetDiagnostics() {
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        try {
+                            String[] data = TodayCourseWidget.loadScheduleAndStart(MainActivity.this);
+                            String sched = data[0];
+                            String start = data[1];
+                            List<TodayCourseWidget.Entry> entries = sched.isEmpty()
+                                    ? java.util.Collections.<TodayCourseWidget.Entry>emptyList()
+                                    : TodayCourseWidget.parseEntries(sched, start, System.currentTimeMillis());
+                            StringBuilder msg = new StringBuilder();
+                            msg.append("版本：v").append(updateManager.localVersion())
+                                    .append("（versionCode ").append(localVersionCode()).append("）\n")
+                                    .append("桌面挂件数：").append(TodayCourseWidget.widgetCount(MainActivity.this)).append("\n")
+                                    .append("原生课表：").append(sched.isEmpty() ? "未同步" : ("已同步 " + sched.length() + " 字符")).append("\n")
+                                    .append("开学日期：").append(start.isEmpty() ? "未设置" : start).append("\n")
+                                    .append("今日课程：").append(entries.size()).append(" 门\n");
+                            for (TodayCourseWidget.Entry e : entries) {
+                                msg.append("  · ").append(e.time).append("  ").append(e.place)
+                                        .append("  ").append(e.title).append("\n");
+                            }
+                            msg.append("\n挂件为纯本地显示，添加与刷新不发起网络请求；仅「检查更新」会请求服务器。");
+                            new AlertDialog.Builder(MainActivity.this)
+                                    .setTitle("🔍 挂件状态诊断")
+                                    .setMessage(msg.toString())
+                                    .setPositiveButton(android.R.string.ok, null)
+                                    .show();
+                        } catch (Exception e) {
+                            Toast.makeText(MainActivity.this, "诊断失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
+                        }
+                    }
+                });
             }
             private int localVersionCode() {
                 try {

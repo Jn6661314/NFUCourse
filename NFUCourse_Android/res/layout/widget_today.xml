@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 极致兼容：整个挂件只有一个 TextView，无嵌套、无自定义 drawable/color、
-     无 ProgressBar/ListView，任何品牌桌面启动器都能直接 inflate。 -->
+<!-- 极致兼容：整个挂件只有一个 TextView，配系统日历图标与内联色值，
+     无嵌套、无自定义 drawable/color、无 ProgressBar/ListView，任何品牌桌面启动器都能直接 inflate。 -->
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_text"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF"
+    android:background="#FFF8FB"
+    android:drawableTop="@android:drawable/ic_menu_today"
+    android:drawablePadding="2dp"
+    android:drawableTint="#D67C9B"
     android:gravity="top|left"
-    android:padding="12dp"
-    android:text="今日课程 · v1.0.10\n正在读取课表…"
-    android:textColor="#333333"
-    android:textSize="13sp" />
+    android:lineSpacingExtra="3dp"
+    android:padding="10dp"
+    android:text="📅 今日课程 · v1.0.11\n正在读取课表…"
+    android:textColor="#3A2C34"
+    android:textSize="12sp" />

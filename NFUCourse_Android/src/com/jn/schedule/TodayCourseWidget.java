@@ -12,6 +12,7 @@ import android.widget.RemoteViews;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.json.JSONTokener;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -26,13 +27,13 @@ import java.util.Locale;
  * 课表与开学日期由 WebView 侧 JnNative.syncReminders / saveState 同步到原生共享存储，
  * 挂件不依赖网络、不解析教务接口，系统按 30 分钟与日期变更自动刷新。
  *
- * 兼容性：整个布局只有一个 TextView，无嵌套 RemoteViews、无自定义 drawable/color、
- * 无 ProgressBar/ListView；buildViews 仅调用 setTextViewText 与 setOnClickPendingIntent，
- * 这是 Android AppWidget 最基础、各品牌桌面启动器都能可靠 inflate 的形式。
+ * 兼容性：整个布局只有一个 TextView（配系统日历图标与内联色值），无嵌套 RemoteViews、
+ * 无自定义 drawable/color、无 ProgressBar/ListView；buildViews 仅调用 setTextViewText
+ * 与 setOnClickPendingIntent，这是 Android AppWidget 最基础、各品牌桌面都能可靠 inflate 的形式。
  */
 public class TodayCourseWidget extends AppWidgetProvider {
     public static final String ACTION_REFRESH = "com.jn.schedule.ACTION_REFRESH_TODAY_WIDGET";
-    private static final String VERSION_LABEL = "今日课程 · v1.0.10";
+    private static final String VERSION_LABEL = "📅 今日课程 · v1.0.11";
     private static final int MAX_ROWS = 5;
 
     // 与 ReminderManager 中课表节次时间保持一致
@@ -77,6 +78,26 @@ public class TodayCourseWidget extends AppWidgetProvider {
             this.firstSession = firstSession;
             this.lastSession = lastSession;
         }
+    }
+
+    /**
+     * 兼容 wx.setStorageSync('schedule', JSON.stringify(r)) 与 JS 侧再次 JSON.stringify
+     * 造成的双重/三重字符串编码，层层拆到真正的 JSON 对象字符串。
+     */
+    static String unwrapJson(String raw) {
+        String s = raw;
+        for (int i = 0; i < 4 && s != null; i++) {
+            s = s.trim();
+            if (!s.startsWith("\"")) break;
+            try {
+                Object v = new JSONTokener(s).nextValue();
+                if (!(v instanceof String)) break;
+                s = (String) v;
+            } catch (Exception e) {
+                break;
+            }
+        }
+        return s == null ? "" : s.trim();
     }
 
     @Override
@@ -160,6 +181,36 @@ public class TodayCourseWidget extends AppWidgetProvider {
         }
     }
 
+    /** 读取原生持久化的课表与开学日期，供诊断弹窗与挂件共用。 */
+    static String[] loadScheduleAndStart(Context c) {
+        String sched = "";
+        String start = "";
+        SharedPreferences prefs = c.getSharedPreferences(ReminderManager.PREFS, Context.MODE_PRIVATE);
+        sched = unwrapJson(prefs.getString(ReminderManager.KEY_SCHEDULE, ""));
+        start = prefs.getString(ReminderManager.KEY_START, "");
+        if (start == null) start = "";
+        if (sched.isEmpty() || start.isEmpty()) {
+            try {
+                JSONObject state = new JSONObject(c.getSharedPreferences("jn_web_state", Context.MODE_PRIVATE)
+                        .getString("state", "{}"));
+                if (sched.isEmpty()) {
+                    Object s = state.opt("schedule");
+                    if (s instanceof String) sched = unwrapJson((String) s);
+                    else if (s instanceof JSONObject) sched = s.toString();
+                }
+                if (start.isEmpty()) {
+                    start = state.optString("semesterStartDate", "");
+                    if (start.isEmpty()) {
+                        JSONObject cfg = state.optJSONObject("remoteConfig");
+                        if (cfg != null) start = cfg.optString("SEMESTER_START_DATE", "");
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return new String[]{sched, start};
+    }
+
     static RemoteViews buildViews(Context c, long nowMs) {
         RemoteViews views = new RemoteViews(c.getPackageName(), R.layout.widget_today);
         try {
@@ -172,45 +223,25 @@ public class TodayCourseWidget extends AppWidgetProvider {
                     + " " + WEEK_CN[now.get(Calendar.DAY_OF_WEEK)];
 
             StringBuilder sb = new StringBuilder();
-            sb.append(VERSION_LABEL).append("    ").append(dateText).append("\n");
+            sb.append(VERSION_LABEL).append("  ").append(dateText).append("\n");
 
-            String sched = "";
-            String start = "";
-            SharedPreferences prefs = c.getSharedPreferences(ReminderManager.PREFS, Context.MODE_PRIVATE);
-            sched = prefs.getString(ReminderManager.KEY_SCHEDULE, "");
-            start = prefs.getString(ReminderManager.KEY_START, "");
-            if (sched == null || sched.isEmpty() || start == null || start.isEmpty()) {
-                try {
-                    JSONObject state = new JSONObject(c.getSharedPreferences("jn_web_state", Context.MODE_PRIVATE)
-                            .getString("state", "{}"));
-                    if (sched == null || sched.isEmpty()) {
-                        Object s = state.opt("schedule");
-                        if (s instanceof String) sched = (String) s;
-                        else if (s instanceof JSONObject) sched = s.toString();
-                    }
-                    if (start == null || start.isEmpty()) {
-                        start = state.optString("semesterStartDate", "");
-                        if (start.isEmpty()) {
-                            JSONObject cfg = state.optJSONObject("remoteConfig");
-                            if (cfg != null) start = cfg.optString("SEMESTER_START_DATE", "");
-                        }
-                    }
-                } catch (Exception ignored) {
-                }
-            }
+            String[] data = loadScheduleAndStart(c);
+            String sched = data[0];
+            String start = data[1];
 
-            if (sched == null || sched.isEmpty()) {
+            if (sched.isEmpty()) {
                 sb.append("\n尚未同步课表，打开 Jn Schedule 登录即可查看今日课程");
             } else {
                 List<Entry> entries = parseEntries(sched, start, nowMs);
                 if (entries.isEmpty()) {
-                    sb.append("\n今天没有课，好好休息～");
+                    sb.append("\n😴 今天没有课，好好休息～");
                 } else {
                     int shown = Math.min(entries.size(), MAX_ROWS);
                     for (int i = 0; i < shown; i++) {
                         Entry e = entries.get(i);
                         if (i > 0) sb.append("\n");
-                        sb.append(e.title).append("\n").append(e.time).append("  ·  ").append(e.place);
+                        sb.append("🕒 ").append(e.time).append("  📍 ").append(e.place)
+                                .append("  ").append(e.title);
                     }
                     if (entries.size() > MAX_ROWS) {
                         sb.append("\n还有 ").append(entries.size() - MAX_ROWS).append(" 门课，点击查看完整课表");
@@ -242,7 +273,8 @@ public class TodayCourseWidget extends AppWidgetProvider {
      */
     static List<Entry> parseEntries(String scheduleJson, String startDate, long nowMs) {
         List<Entry> result = new ArrayList<>();
-        if (scheduleJson == null || scheduleJson.isEmpty() || startDate == null || startDate.isEmpty()) {
+        scheduleJson = unwrapJson(scheduleJson);
+        if (scheduleJson.isEmpty() || startDate == null || startDate.isEmpty()) {
             return result;
         }
         try {
@@ -266,7 +298,9 @@ public class TodayCourseWidget extends AppWidgetProvider {
 
             JSONObject root = new JSONObject(scheduleJson);
             JSONObject data = root.optJSONObject("data");
-            JSONArray courses = data != null ? data.optJSONArray("courses") : root.optJSONArray("courses");
+            JSONArray courses = null;
+            if (data != null) courses = data.optJSONArray("courses");
+            if (courses == null) courses = root.optJSONArray("courses");
             if (courses == null) return result;
 
             List<Raw> raws = new ArrayList<>();
