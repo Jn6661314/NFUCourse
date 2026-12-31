@@ -110,7 +110,7 @@ window.__MP_SEED_DEMO__ = async function () {
     link.href = '/downloads/JnSchedule.apk?v=' + encodeURIComponent(ver)
       + (qs ? '&' + qs.replace(/^\?/, '') : '');
   }
-  setVersion('1.0.2');
+  setVersion('1.0.3');
   try {
     fetch('/api/app_update' + qs, { cache: 'no-store' })
       .then(function (r) { return r.json(); })

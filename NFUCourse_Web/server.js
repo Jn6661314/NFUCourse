@@ -48,10 +48,10 @@ const ANNOUNCEMENTS = [
 ];
 
 const APP_UPDATE = {
-  version: '1.0.2',
-  versionCode: 3,
-  hotUpdateVersion: '1.0.2',
-  notes: '固定本地服务端口并改为 Java 原生持久化登录态，彻底修复每次启动都要重新登录；同时修复网页端安装包版本显示与缓存问题。1.0.0 用户请覆盖安装 1.0.2（签名不变，不丢数据）。'
+  version: '1.0.3',
+  versionCode: 4,
+  hotUpdateVersion: '1.0.3',
+  notes: '合并重复的上课提醒开关为原生单一开关并修复切页自动关闭；公告改为仅首次打开或内容更新时弹出；免重装热更新即可生效。'
 };
 
 function send(res, data, status = 200, type = 'application/json; charset=utf-8') {

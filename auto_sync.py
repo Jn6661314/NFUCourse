@@ -61,7 +61,7 @@ TEXT_SUFFIXES = {".js", ".json", ".html", ".htm", ".css", ".wxml", ".wxss", ".ja
 
 REPO_ID = "Jn6661314/NFUCourse"
 REPO_NUM = "1518951027"
-RELEASE_TAG = "v1.0.2"
+RELEASE_TAG = "v1.0.3"
 APK_PATH = ROOT / "NFUCourse_Android" / "JnSchedule.apk"
 WEB_APK = ROOT / "NFUCourse_Web" / "public" / "downloads" / "JnSchedule.apk"
 HOTUPDATE = ROOT / "NFUCourse_Web" / "public" / "downloads" / "hotupdate.zip"
