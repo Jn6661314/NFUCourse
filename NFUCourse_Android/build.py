@@ -107,10 +107,10 @@ def prepare_assets():
 
   // ---- 登录态跨启动持久化 ----
   // 本地服务每次启动端口不同，WebView 的 localStorage 按 origin 隔离；
-  // Cookie 按 host 共享（不区分端口），因此把凭据同时镜像到 Cookie，
-  // 仅通过热更新即可修复「每次进入 APP 都要重新登录」。
-  var CRED_KEY = 'jn_cred';
-  function readCookie(name) {
+  // Cookie 按 host 共享（不区分端口），因此把 username/password/schedule
+  // 分片镜像到 Cookie，并在 bundle.js 执行前恢复，使 app.js 启动校验通过并直达课表。
+  var CK_U = 'jn_u', CK_P = 'jn_p', CK_N = 'jn_s_n', CK_S = 'jn_s_';
+  function getCookie(name) {
     try {
       var parts = document.cookie.split(';');
       for (var i = 0; i < parts.length; i++) {
@@ -120,36 +120,67 @@ def prepare_assets():
     } catch (e) {}
     return '';
   }
-  function writeCredCookie(u, p) {
+  function setCookie(name, val) {
     try {
-      if (!u || !p) { document.cookie = CRED_KEY + '=; path=/; max-age=0'; return; }
-      document.cookie = CRED_KEY + '=' + encodeURIComponent(JSON.stringify({ u: u, p: p }))
-        + '; path=/; max-age=31536000; SameSite=Lax';
+      document.cookie = name + '=' + encodeURIComponent(val) + '; path=/; max-age=31536000; SameSite=Lax';
     } catch (e) {}
+  }
+  function delCookie(name) {
+    try { document.cookie = name + '=; path=/; max-age=0'; } catch (e) {}
+  }
+  function clearCredCookies() {
+    delCookie(CK_U); delCookie(CK_P); delCookie(CK_N);
+    for (var i = 0; i < 40; i++) delCookie(CK_S + i);
   }
   function currentCred() {
     try {
       return { u: wx.getStorageSync('username') || '', p: wx.getStorageSync('password') || '' };
     } catch (e) { return { u: '', p: '' }; }
   }
-  var savedCred = null;
-  try { savedCred = JSON.parse(readCookie(CRED_KEY)); } catch (e) {}
-  if (savedCred && savedCred.u && savedCred.p) {
+  var credSyncTimer = null;
+  function saveStateToCookie() {
+    var u = wx.getStorageSync('username') || '', p = wx.getStorageSync('password') || '';
+    var s = wx.getStorageSync('schedule') || '';
+    if (!u || !p || u === 'demo' || p === 'demo') { clearCredCookies(); return; }
+    setCookie(CK_U, u);
+    setCookie(CK_P, p);
+    var str = typeof s === 'string' ? s : JSON.stringify(s);
+    var pieces = [], buf = '', sz = 0;
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charAt(i), cl = encodeURIComponent(ch).length;
+      if (sz + cl > 1800) { pieces.push(buf); buf = ch; sz = cl; }
+      else { buf += ch; sz += cl; }
+    }
+    if (buf) pieces.push(buf);
+    if (pieces.length > 40) pieces = pieces.slice(0, 40);
+    for (var j = 0; j < pieces.length; j++) setCookie(CK_S + j, pieces[j]);
+    setCookie(CK_N, String(pieces.length));
+  }
+  function scheduleCredSync() {
+    if (credSyncTimer) clearTimeout(credSyncTimer);
+    credSyncTimer = setTimeout(saveStateToCookie, 80);
+  }
+  function restoreStateFromCookie() {
+    var u = getCookie(CK_U), p = getCookie(CK_P);
+    if (!u || !p) return;
+    var n = parseInt(getCookie(CK_N) || '0', 10);
+    var s = '';
+    for (var i = 0; i < n && i < 40; i++) s += getCookie(CK_S + i);
     try {
       var lu = wx.getStorageSync('username') || '', lp = wx.getStorageSync('password') || '';
-      if (lu !== savedCred.u || lp !== savedCred.p) {
+      var ls = wx.getStorageSync('schedule') || '';
+      if (lu !== u || lp !== p || (s && String(ls) !== s)) {
         if (lu === 'demo') {
-          ['schedule', 'scheduleCacheVersion', 'scheduleUploaded', 'scoreList', 'gradeCache']
+          ['scheduleCacheVersion', 'scheduleUploaded', 'scoreList', 'gradeCache']
             .forEach(function (k) { wx.removeStorageSync(k); });
         }
-        wx.setStorageSync('username', savedCred.u);
-        wx.setStorageSync('password', savedCred.p);
+        wx.setStorageSync('username', u);
+        wx.setStorageSync('password', p);
+        if (s) wx.setStorageSync('schedule', s);
       }
     } catch (e) {}
-  } else {
-    var existing = currentCred();
-    if (existing.u && existing.p && existing.u !== 'demo') writeCredCookie(existing.u, existing.p);
   }
+  restoreStateFromCookie();
 
   function syncReminders() {
     try {
@@ -165,27 +196,20 @@ def prepare_assets():
   var origSet = wx.setStorageSync;
   wx.setStorageSync = function (k, v) {
     var r = origSet.apply(wx, arguments);
-    if (k === 'username' || k === 'password') {
-      var c = currentCred();
-      writeCredCookie(c.u, c.p);
-    }
+    if (k === 'username' || k === 'password' || k === 'schedule') scheduleCredSync();
     if (k === 'schedule' || k === 'semesterStartDate' || k === 'remoteConfig') setTimeout(syncReminders, 120);
     return r;
   };
   var origRemove = wx.removeStorageSync;
   wx.removeStorageSync = function (k) {
     var r = origRemove.apply(wx, arguments);
-    if (k === 'username' || k === 'password') {
-      var c = currentCred();
-      if (c.u && c.p && c.u !== 'demo') writeCredCookie(c.u, c.p);
-      else writeCredCookie('', '');
-    }
+    if (k === 'username' || k === 'password' || k === 'schedule') scheduleCredSync();
     return r;
   };
   var origClear = wx.clearStorageSync;
   wx.clearStorageSync = function () {
     var r = origClear.apply(wx, arguments);
-    writeCredCookie('', '');
+    clearCredCookies();
     return r;
   };
   setTimeout(syncReminders, 600);
@@ -271,9 +295,10 @@ def prepare_assets():
   setInterval(ensure, 400);
   window.addEventListener('hashchange', function () { setTimeout(ensure, 120); });
 })();
-</script>
-</body>"""
-    text = text.replace("</body>", android_entry, 1)
+</script>"""
+    # 必须在 bundle.js 之前恢复登录态，否则 app.js 启动校验会因缓存缺失清掉凭据
+    anchor = '<script src="/runtime.js"></script>'
+    text = text.replace(anchor, android_entry + "\n" + anchor, 1)
     idx.write_text(text, encoding="utf-8")
     # 仅在本地源图标存在时重新生成；仓库内已内置 ic_launcher.png
     logo_src = ROOT / "_work" / "logo2.png"
