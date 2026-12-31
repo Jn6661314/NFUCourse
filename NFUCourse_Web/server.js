@@ -48,11 +48,11 @@ const ANNOUNCEMENTS = [
 ];
 
 const APP_UPDATE = {
-  version: '1.0.6',
-  versionCode: 7,
-  hotUpdateVersion: '1.0.6',
-  minApkVersionCode: 7,
-  notes: '修复点击顶部祝福语后壁纸页下午/晚上左侧时间列空白；新增热更新生效性检查，无法热更时提示必须下载完整包；字体新增极小档（75%）且设置页可上下滑动；全量回归确认版。'
+  version: '1.0.7',
+  versionCode: 8,
+  hotUpdateVersion: '1.0.7',
+  minApkVersionCode: 8,
+  notes: '新增安卓桌面「今日课程」小组件：仅显示当天课程的时间与地点，支持一键添加到桌面、跨天自动刷新与点击打开课表；设置页新增添加入口。本次涉及原生组件，1.0.6 需下载完整安装包覆盖安装。'
 };
 
 function send(res, data, status = 200, type = 'application/json; charset=utf-8') {
@@ -117,7 +117,7 @@ function apiRoute(p, body, req) {
       notes: APP_UPDATE.notes,
       hotUpdateEligible: eligible,
       requiresFullApk: !eligible,
-      hotUpdateReason: eligible ? '' : '当前安装包原生版本过低（需 v1.0.6 及以上），热更新无法生效，必须下载完整安装包',
+      hotUpdateReason: eligible ? '' : '当前安装包原生版本过低（需 v1.0.7 及以上，含桌面今日课程挂件），热更新无法生效，必须下载完整安装包',
       hotUpdate: {
         version: APP_UPDATE.hotUpdateVersion,
         minApkVersionCode: APP_UPDATE.minApkVersionCode,

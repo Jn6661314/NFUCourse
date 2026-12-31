@@ -1,6 +1,9 @@
 package com.jn.schedule;
 
 import android.app.Activity;
+import android.appwidget.AppWidgetManager;
+import android.app.PendingIntent;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -105,6 +108,38 @@ public class MainActivity extends Activity {
             @android.webkit.JavascriptInterface
             public void syncReminders(String scheduleJson, String startDate) {
                 ReminderManager.sync(MainActivity.this, scheduleJson, startDate);
+                TodayCourseWidget.refreshAll(MainActivity.this);
+            }
+            /** 课表或开学日期变更后立即刷新桌面「今日课程」挂件 */
+            @android.webkit.JavascriptInterface
+            public void refreshWidget() {
+                TodayCourseWidget.refreshAll(MainActivity.this);
+            }
+            /** 请求系统把「今日课程」挂件固定到桌面；不支持时给出长按添加引导 */
+            @android.webkit.JavascriptInterface
+            public void requestAddWidget() {
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        boolean requested = false;
+                        if (Build.VERSION.SDK_INT >= 26) {
+                            try {
+                                AppWidgetManager mgr = AppWidgetManager.getInstance(MainActivity.this);
+                                if (mgr.isRequestPinAppWidgetSupported()) {
+                                    PendingIntent cb = PendingIntent.getBroadcast(MainActivity.this, 0,
+                                            new Intent(MainActivity.this, TodayCourseWidget.class)
+                                                    .setAction(TodayCourseWidget.ACTION_REFRESH),
+                                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                                    requested = mgr.requestPinAppWidget(
+                                            new ComponentName(MainActivity.this, TodayCourseWidget.class), null, cb);
+                                }
+                            } catch (Exception ignored) {}
+                        }
+                        Toast.makeText(MainActivity.this, requested
+                                        ? "已发起添加「今日课程」挂件，请在桌面确认"
+                                        : "长按桌面空白处 → 小组件 → Jn Schedule → 今日课程，即可添加到桌面",
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
             }
         }, "JnNative");
 

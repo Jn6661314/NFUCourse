@@ -18,10 +18,10 @@ import java.util.Set;
 
 /** 纯本地上课提醒：依据已加载课表计算未来两周课程时间并注册系统闹钟通知。 */
 public class ReminderManager {
-    private static final String PREFS = "jn_prefs";
+    static final String PREFS = "jn_prefs";
     private static final String KEY_ENABLED = "reminder_enabled";
-    private static final String KEY_SCHEDULE = "reminder_schedule";
-    private static final String KEY_START = "reminder_start";
+    static final String KEY_SCHEDULE = "reminder_schedule";
+    static final String KEY_START = "reminder_start";
     private static final String KEY_IDS = "reminder_alarm_ids";
     public static final String CHANNEL = "jn_class_reminder";
     private static final int LEAD_MINUTES = 10;

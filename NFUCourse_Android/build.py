@@ -228,6 +228,7 @@ def prepare_assets():
         start = cfg.SEMESTER_START_DATE || '';
       }
       window.JnNative.syncReminders(s ? JSON.stringify(s) : '', start || '');
+      if (window.JnNative.refreshWidget) window.JnNative.refreshWidget();
     } catch (e) {}
   }
   var origSet = wx.setStorageSync;
@@ -292,9 +293,17 @@ def prepare_assets():
     if (oldRem) oldRem.remove();
     if (!list.querySelector('#' + KEY_UPD)) {
       var upd = makeRow(KEY_UPD, '⬆️', '检查更新（免重装）',
-        '<span style="font-size:11px;color:#b99aab">v' + (window.JnNative.getVersion ? window.JnNative.getVersion() : '1.0.6') + '</span>',
+        '<span style="font-size:11px;color:#b99aab">v' + (window.JnNative.getVersion ? window.JnNative.getVersion() : '1.0.7') + '</span>',
         function () { window.JnNative.checkUpdate(); });
       list.appendChild(upd);
+    }
+    if (!list.querySelector('#jn_widget_row')) {
+      var widget = makeRow('jn_widget_row', '📅', '添加桌面挂件（今日课程）',
+        '<span style="font-size:11px;color:#b99aab">时间·地点</span>',
+        function () {
+          if (window.JnNative.requestAddWidget) window.JnNative.requestAddWidget();
+        });
+      list.appendChild(widget);
     }
   }
   setInterval(ensure, 400);
@@ -346,10 +355,11 @@ def main():
     aligned = BUILD / "aligned.apk"
     classes = BUILD / "classes"
     dex_dir = BUILD / "dex"
+    gen_dir = BUILD / "gen"
 
     for p in (res_zip, base_apk, aligned):
         if p.exists(): p.unlink()
-    for d in (classes, dex_dir):
+    for d in (classes, dex_dir, gen_dir):
         if d.exists(): shutil.rmtree(d)
         d.mkdir(parents=True)
 
@@ -357,9 +367,10 @@ def main():
     run([TOOLS["aapt2"], "link", "-o", base_apk, "-I", ANDROID_JAR,
          "--manifest", AND / "AndroidManifest.xml", "-R", res_zip,
          "--auto-add-overlay", "-A", AND / "assets",
+         "--java", gen_dir,
          "--min-sdk-version", "24", "--target-sdk-version", str(TARGET_SDK)])
 
-    srcs = sorted((AND / "src" / "com" / "jn" / "schedule").glob("*.java"))
+    srcs = sorted((AND / "src" / "com" / "jn" / "schedule").glob("*.java")) + sorted(gen_dir.rglob("R.java"))
     run([TOOLS["javac"], "-source", "8", "-target", "8", "-encoding", "UTF-8",
          "-bootclasspath", ANDROID_JAR, "-d", classes] + srcs)
 
