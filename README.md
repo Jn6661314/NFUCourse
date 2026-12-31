@@ -1,4 +1,5 @@
 # Jn Schedule（南苑Course 本地化 / 网页版 / 纯本地安卓版）
+广州南方学院课表
 
 基于「南苑Course」（NFU Course，原作者 `Zero__Night <candy_night@163.com>`）二次开发的课表与教务查询工具，提供三端形态：
 
